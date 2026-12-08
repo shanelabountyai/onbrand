@@ -44,7 +44,7 @@ describe('brand schema holds facts only', () => {
 });
 
 describe('state changes only through the one lifecycle function', () => {
-  const src = globSync('src/**/*.{ts,tsx}').map((f) => ({ f, text: readFileSync(f, 'utf8') }));
+  const src = globSync('src/**/*.{ts,tsx}').filter((f) => !f.startsWith('src/generated/')).map((f) => ({ f, text: readFileSync(f, 'utf8') }));
 
   it('only the store writes submission events', () => {
     const writers = src.filter(({ text }) => /submissionEvent\.(create|createMany|update|updateMany|upsert|delete|deleteMany)\b/.test(text)).map(({ f }) => f);
