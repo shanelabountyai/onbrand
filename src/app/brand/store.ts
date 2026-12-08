@@ -99,6 +99,13 @@ const obj = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v
 
 /** Upload facts: the requester's manifest, with asset_id and today filled by the store (D-053, D-064). */
 function validFacts(raw: unknown, assetId: string, at: Date, rules: Rules): Record<string, unknown> {
+  if (typeof raw === 'string') {
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      throw new Refused('The layout manifest is not valid JSON.');
+    }
+  }
   const p = parseFacts({ ...obj(raw), asset_id: assetId, today: utcDay(at) }, rules);
   if (!p.ok) throw new Refused(`The layout manifest is not valid: ${p.issues.slice(0, 5).join('; ')}`);
   return p.facts as unknown as Record<string, unknown>;
@@ -153,11 +160,17 @@ async function recordCheck(tx: Tx, sub: Sub, facts: unknown) {
 export type Outcome = { id: string; code: Code; state: Replay['state']; version: number };
 const outcome = (id: string, r: { code: Code; replay: Replay }): Outcome => ({ id, code: r.code, state: r.replay.state, version: r.replay.version });
 
+/** `facts` is the manifest, as an object or as JSON text. */
 export type Upload = { assetName: string; facts: unknown; assetSha256?: string | null; assetBytes?: number | null };
+
+function checkHash(u: Upload): void {
+  if (u.assetSha256 != null && !/^[0-9a-f]{64}$/.test(u.assetSha256)) throw new Refused('The hash must be 64 lowercase hex characters.');
+}
 
 /** `created`: the submission row with its version-1 facts and its first event, in one transaction. */
 export async function createSubmission(a: Actor, u: Upload): Promise<Outcome> {
   return withOrg(a, async (tx) => {
+    checkHash(u);
     const rs = await currentRuleSet(tx, a.orgId);
     const rules = rulesOf(rs.docs);
     const id = crypto.randomUUID();
@@ -192,6 +205,7 @@ export async function act(a: Actor, submissionId: string, e: Act): Promise<Outco
     if (e.type === 'changes_requested' || e.type === 'override_approved') payload = { reason: e.reason };
     if (e.type === 'resubmitted') {
       const u = e.upload;
+      checkHash(u);
       payload = { facts: validFacts(u.facts, sub.id, now(), rules), asset_name: u.assetName, asset_sha256: u.assetSha256 ?? null, asset_bytes: u.assetBytes ?? null };
     }
     const role: DeskRole = REQUESTER_EVENTS.has(e.type) ? 'requester' : desk;
