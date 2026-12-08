@@ -71,3 +71,24 @@ Each is a **default awaiting Shane**. The number in brackets is the PRD's decisi
 | D-034 | **What `fixtures:check` covers.** The golden files (hashed in `MANIFEST.json`) and "no uncommitted change under `fixtures/`". The generated oracle cases and answers are proven by CI regenerating them and comparing bytes; the PNGs are proven by decoding them (PNG bytes may differ between zlib versions, decoded pixels may not). | Each artefact is checked in the way that cannot go stale. | Hashing every file under `fixtures/`. |
 | D-035 | **Commit order inside Phase 1:** configuration and golden fixtures (1.2, 1.3) were committed before the scripts of step 1.1; no engine code existed at either point. | The fixtures-first rule is about engine code. | |
 | D-036 | **The PRD's example count is 77 and the fixture files hold 77**; `brand:eval` prints `77 cases`. | CLAUDE.md rule 7. | |
+
+## Decisions made in chat (2026-12-08, about 2:00 to 2:12 PM CT)
+
+Shane walked the twelve PRD "Decisions for Shane" one at a time in a chat with Claude and chose the recommended default
+for each. Each row confirms the row it names; no earlier row is edited, and nothing in the PRD, config or fixtures
+changes. Rows D-030 and the Phase 2 plan's choices were not part of this chat and stay defaults awaiting Shane.
+
+| ID | Decision | Why | Option not taken |
+|---|---|---|---|
+| D-037 | **Confirms D-014 (PRD decision 1, roles):** the template role is the security floor and a clone-owned desk profile says what a person does. | Shane's choice in chat. | Template roles only; new roles upstream in saas-foundation. |
+| D-038 | **Confirms D-015 (decision 2, colour metric):** squared RGB distance, integers only. | Shane's choice in chat. | Redmean weighted RGB; CIELAB. |
+| D-039 | **Confirms D-016 (decision 3, position data):** a layout manifest supplied with the upload; the fake vision assist may only suggest one. | Shane's choice in chat. | The assist sets positions; a real detector later. |
+| D-040 | **Confirms D-017 (decision 4, a clean asset):** `cleared` automatically. | Shane's choice in chat. | Always to a reviewer; a manager-set sample to review. |
+| D-041 | **Confirms D-018 (decision 5, override authority):** `legal` or `manager`, and only `legal` when a legal rule failed. | Shane's choice in chat. | Manager only; any reviewer with a reason. |
+| D-042 | **Confirms D-019 (decision 6, self-review):** forbidden. | Shane's choice in chat. | Allowed with a reason. |
+| D-043 | **Confirms D-020 (decision 7, copy matching):** whole ASCII tokens, English. | Shane's choice in chat. | Substring; Unicode-aware with stemming. |
+| D-044 | **Confirms D-021 (decision 8, template modules):** remove `billing` only. | Shane's choice in chat. | Also remove `notifications`. |
+| D-045 | **Confirms D-022 (decision 9, uploads in v1):** a manifest plus an optional PNG; hash and size only are stored. | Shane's choice in chat. | Store the file; manifest only. |
+| D-046 | **Confirms D-023 (decision 10, rule-set versioning):** a submission is judged under the version in force when it was submitted. | Shane's choice in chat. | Always the current version. |
+| D-047 | **Confirms D-024 (decision 11, reason minimums):** 10 characters for changes, 20 for an override (illustrative). | Shane's choice in chat. | Other numbers; no minimum. |
+| D-048 | **Confirms D-025 (decision 12, brand name):** "Brindlewood Goods", invented; still no trademark search run. | Shane's choice in chat. | A name Shane chooses. |
