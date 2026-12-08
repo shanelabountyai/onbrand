@@ -1,0 +1,512 @@
+{
+  "family": "lifecycle",
+  "cases": [
+    {
+      "id": "LF-01",
+      "kind": "lifecycle",
+      "events": [
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "created",
+          "payload": {
+            "requester_id": "u-req"
+          }
+        },
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "submitted"
+        },
+        {
+          "actor": {
+            "id": "sys",
+            "role": "system"
+          },
+          "type": "check_recorded",
+          "payload": {
+            "status": "pass",
+            "legal_failed": false
+          }
+        }
+      ],
+      "expected": {
+        "codes": [
+          "ACCEPTED",
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        "state": "cleared",
+        "version": 1
+      }
+    },
+    {
+      "id": "LF-02",
+      "kind": "lifecycle",
+      "events": [
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "created",
+          "payload": {
+            "requester_id": "u-req"
+          }
+        },
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "submitted"
+        },
+        {
+          "actor": {
+            "id": "sys",
+            "role": "system"
+          },
+          "type": "check_recorded",
+          "payload": {
+            "status": "warn",
+            "legal_failed": false
+          }
+        },
+        {
+          "actor": {
+            "id": "u-rev",
+            "role": "reviewer"
+          },
+          "type": "approved"
+        }
+      ],
+      "expected": {
+        "codes": [
+          "ACCEPTED",
+          "ACCEPTED",
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        "state": "approved",
+        "version": 1
+      }
+    },
+    {
+      "id": "LF-03",
+      "kind": "lifecycle",
+      "events": [
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "created",
+          "payload": {
+            "requester_id": "u-req"
+          }
+        },
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "submitted"
+        },
+        {
+          "actor": {
+            "id": "sys",
+            "role": "system"
+          },
+          "type": "check_recorded",
+          "payload": {
+            "status": "fail",
+            "legal_failed": true
+          }
+        },
+        {
+          "actor": {
+            "id": "u-rev",
+            "role": "reviewer"
+          },
+          "type": "approved"
+        },
+        {
+          "actor": {
+            "id": "u-mgr",
+            "role": "manager"
+          },
+          "type": "override_approved",
+          "payload": {
+            "reason": "Legal accepts the evidence on file"
+          }
+        },
+        {
+          "actor": {
+            "id": "u-leg",
+            "role": "legal"
+          },
+          "type": "override_approved",
+          "payload": {
+            "reason": "Short"
+          }
+        },
+        {
+          "actor": {
+            "id": "u-leg",
+            "role": "legal"
+          },
+          "type": "override_approved",
+          "payload": {
+            "reason": "Claim evidence SUB-100 on file"
+          }
+        }
+      ],
+      "expected": {
+        "codes": [
+          "ACCEPTED",
+          "ACCEPTED",
+          "ACCEPTED",
+          "REJECTED_VERDICT",
+          "REJECTED_ROLE",
+          "REJECTED_REASON",
+          "ACCEPTED"
+        ],
+        "state": "overridden",
+        "version": 1
+      }
+    },
+    {
+      "id": "LF-04",
+      "kind": "lifecycle",
+      "events": [
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "created",
+          "payload": {
+            "requester_id": "u-req"
+          }
+        },
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "submitted"
+        },
+        {
+          "actor": {
+            "id": "sys",
+            "role": "system"
+          },
+          "type": "check_recorded",
+          "payload": {
+            "status": "warn",
+            "legal_failed": false
+          }
+        },
+        {
+          "actor": {
+            "id": "u-rev",
+            "role": "reviewer"
+          },
+          "type": "changes_requested",
+          "payload": {
+            "reason": ""
+          }
+        },
+        {
+          "actor": {
+            "id": "u-rev",
+            "role": "reviewer"
+          },
+          "type": "changes_requested",
+          "payload": {
+            "reason": "Logo is too small."
+          }
+        },
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "resubmitted"
+        },
+        {
+          "actor": {
+            "id": "sys",
+            "role": "system"
+          },
+          "type": "check_recorded",
+          "payload": {
+            "status": "pass",
+            "legal_failed": false
+          }
+        }
+      ],
+      "expected": {
+        "codes": [
+          "ACCEPTED",
+          "ACCEPTED",
+          "ACCEPTED",
+          "REJECTED_REASON",
+          "ACCEPTED",
+          "ACCEPTED",
+          "ACCEPTED"
+        ],
+        "state": "cleared",
+        "version": 2
+      }
+    },
+    {
+      "id": "LF-05",
+      "kind": "lifecycle",
+      "events": [
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "created",
+          "payload": {
+            "requester_id": "u-req"
+          }
+        },
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "approved"
+        },
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "submitted"
+        },
+        {
+          "actor": {
+            "id": "sys",
+            "role": "system"
+          },
+          "type": "check_recorded",
+          "payload": {
+            "status": "warn",
+            "legal_failed": false
+          }
+        },
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "approved"
+        },
+        {
+          "actor": {
+            "id": "u-rev",
+            "role": "reviewer"
+          },
+          "type": "approved"
+        }
+      ],
+      "expected": {
+        "codes": [
+          "ACCEPTED",
+          "REJECTED_BAD_STATE",
+          "ACCEPTED",
+          "ACCEPTED",
+          "REJECTED_ROLE",
+          "ACCEPTED"
+        ],
+        "state": "approved",
+        "version": 1
+      }
+    },
+    {
+      "id": "LF-06",
+      "kind": "lifecycle",
+      "events": [
+        {
+          "actor": {
+            "id": "u-dual",
+            "role": "requester"
+          },
+          "type": "created",
+          "payload": {
+            "requester_id": "u-dual"
+          }
+        },
+        {
+          "actor": {
+            "id": "u-dual",
+            "role": "requester"
+          },
+          "type": "submitted"
+        },
+        {
+          "actor": {
+            "id": "sys",
+            "role": "system"
+          },
+          "type": "check_recorded",
+          "payload": {
+            "status": "warn",
+            "legal_failed": false
+          }
+        },
+        {
+          "actor": {
+            "id": "u-dual",
+            "role": "reviewer"
+          },
+          "type": "approved"
+        },
+        {
+          "actor": {
+            "id": "u-rev",
+            "role": "reviewer"
+          },
+          "type": "approved"
+        }
+      ],
+      "expected": {
+        "codes": [
+          "ACCEPTED",
+          "ACCEPTED",
+          "ACCEPTED",
+          "REJECTED_SELF_REVIEW",
+          "ACCEPTED"
+        ],
+        "state": "approved",
+        "version": 1
+      }
+    },
+    {
+      "id": "LF-07",
+      "kind": "lifecycle",
+      "events": [
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "submitted"
+        },
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "deleted"
+        },
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "created",
+          "payload": {
+            "requester_id": "u-req"
+          }
+        },
+        {
+          "actor": {
+            "id": "u-other",
+            "role": "requester"
+          },
+          "type": "submitted"
+        },
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "submitted"
+        },
+        {
+          "actor": {
+            "id": "u-rev",
+            "role": "reviewer"
+          },
+          "type": "check_recorded",
+          "payload": {
+            "status": "pass",
+            "legal_failed": false
+          }
+        }
+      ],
+      "expected": {
+        "codes": [
+          "REJECTED_BAD_STATE",
+          "REJECTED_UNKNOWN_EVENT",
+          "ACCEPTED",
+          "REJECTED_ROLE",
+          "ACCEPTED",
+          "REJECTED_ROLE"
+        ],
+        "state": "submitted",
+        "version": 1
+      }
+    },
+    {
+      "id": "LF-08",
+      "kind": "lifecycle",
+      "events": [
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "created",
+          "payload": {
+            "requester_id": "u-req"
+          }
+        },
+        {
+          "actor": {
+            "id": "u-req",
+            "role": "requester"
+          },
+          "type": "submitted"
+        },
+        {
+          "actor": {
+            "id": "sys",
+            "role": "system"
+          },
+          "type": "check_recorded",
+          "payload": {
+            "status": "pass",
+            "legal_failed": false
+          }
+        },
+        {
+          "actor": {
+            "id": "u-rev",
+            "role": "reviewer"
+          },
+          "type": "approved"
+        }
+      ],
+      "expected": {
+        "codes": [
+          "ACCEPTED",
+          "ACCEPTED",
+          "ACCEPTED",
+          "REJECTED_BAD_STATE"
+        ],
+        "state": "cleared",
+        "version": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,720 @@
+{
+  "family": "color",
+  "cases": [
+    {
+      "id": "HG-01",
+      "kind": "histogram",
+      "input": {
+        "w": 4,
+        "h": 4,
+        "rgb": [
+          31,
+          94,
+          66,
+          31,
+          94,
+          66,
+          31,
+          94,
+          66,
+          31,
+          94,
+          66,
+          31,
+          94,
+          66,
+          31,
+          94,
+          66,
+          200,
+          40,
+          200,
+          200,
+          40,
+          200,
+          31,
+          94,
+          66,
+          31,
+          94,
+          66,
+          240,
+          230,
+          210,
+          240,
+          230,
+          210,
+          31,
+          94,
+          66,
+          240,
+          230,
+          210,
+          240,
+          230,
+          210,
+          31,
+          94,
+          66
+        ]
+      },
+      "expected": {
+        "entries": [
+          {
+            "rgb": [
+              31,
+              94,
+              66
+            ],
+            "px": 10,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 4,
+              "h": 4
+            }
+          },
+          {
+            "rgb": [
+              200,
+              40,
+              200
+            ],
+            "px": 2,
+            "bbox": {
+              "x": 2,
+              "y": 1,
+              "w": 2,
+              "h": 1
+            }
+          },
+          {
+            "rgb": [
+              240,
+              230,
+              210
+            ],
+            "px": 4,
+            "bbox": {
+              "x": 1,
+              "y": 2,
+              "w": 3,
+              "h": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CP-01",
+      "kind": "rule",
+      "rule": "COLOR-PALETTE",
+      "facts": {
+        "colors": {
+          "raster": {
+            "w": 100,
+            "h": 100
+          },
+          "entries": [
+            {
+              "rgb": [
+                31,
+                94,
+                66
+              ],
+              "px": 6000,
+              "bbox": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 60
+              }
+            },
+            {
+              "rgb": [
+                240,
+                230,
+                210
+              ],
+              "px": 3000,
+              "bbox": {
+                "x": 0,
+                "y": 60,
+                "w": 100,
+                "h": 30
+              }
+            },
+            {
+              "rgb": [
+                255,
+                255,
+                255
+              ],
+              "px": 1000,
+              "bbox": {
+                "x": 0,
+                "y": 90,
+                "w": 100,
+                "h": 10
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": "pass",
+        "code": "PALETTE_OK",
+        "metrics": {
+          "total_px": 10000,
+          "match_px": 10000,
+          "near_px": 0,
+          "off_px": 0,
+          "noise_px": 0,
+          "off_bp": 0,
+          "near_bp": 0
+        },
+        "evidence": []
+      }
+    },
+    {
+      "id": "CP-02",
+      "kind": "rule",
+      "rule": "COLOR-PALETTE",
+      "facts": {
+        "colors": {
+          "raster": {
+            "w": 100,
+            "h": 100
+          },
+          "entries": [
+            {
+              "rgb": [
+                40,
+                100,
+                72
+              ],
+              "px": 6000,
+              "bbox": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 60
+              }
+            },
+            {
+              "rgb": [
+                240,
+                230,
+                210
+              ],
+              "px": 4000,
+              "bbox": {
+                "x": 0,
+                "y": 60,
+                "w": 100,
+                "h": 40
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": "warn",
+        "code": "PALETTE_NEAR",
+        "metrics": {
+          "total_px": 10000,
+          "match_px": 4000,
+          "near_px": 6000,
+          "off_px": 0,
+          "noise_px": 0,
+          "off_bp": 0,
+          "near_bp": 6000
+        },
+        "evidence": [
+          {
+            "kind": "color",
+            "ref": "brindle-green",
+            "rgb": [
+              40,
+              100,
+              72
+            ],
+            "px": 6000,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 100,
+              "h": 60
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CP-03",
+      "kind": "rule",
+      "rule": "COLOR-PALETTE",
+      "facts": {
+        "colors": {
+          "raster": {
+            "w": 100,
+            "h": 100
+          },
+          "entries": [
+            {
+              "rgb": [
+                43,
+                94,
+                66
+              ],
+              "px": 5000,
+              "bbox": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 100
+              }
+            },
+            {
+              "rgb": [
+                20,
+                24,
+                28
+              ],
+              "px": 5000,
+              "bbox": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 100
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": "pass",
+        "code": "PALETTE_OK",
+        "metrics": {
+          "total_px": 10000,
+          "match_px": 10000,
+          "near_px": 0,
+          "off_px": 0,
+          "noise_px": 0,
+          "off_bp": 0,
+          "near_bp": 0
+        },
+        "evidence": []
+      }
+    },
+    {
+      "id": "CP-04",
+      "kind": "rule",
+      "rule": "COLOR-PALETTE",
+      "facts": {
+        "colors": {
+          "raster": {
+            "w": 100,
+            "h": 100
+          },
+          "entries": [
+            {
+              "rgb": [
+                44,
+                94,
+                66
+              ],
+              "px": 5000,
+              "bbox": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 100
+              }
+            },
+            {
+              "rgb": [
+                20,
+                24,
+                28
+              ],
+              "px": 5000,
+              "bbox": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 100
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": "warn",
+        "code": "PALETTE_NEAR",
+        "metrics": {
+          "total_px": 10000,
+          "match_px": 5000,
+          "near_px": 5000,
+          "off_px": 0,
+          "noise_px": 0,
+          "off_bp": 0,
+          "near_bp": 5000
+        },
+        "evidence": [
+          {
+            "kind": "color",
+            "ref": "brindle-green",
+            "rgb": [
+              44,
+              94,
+              66
+            ],
+            "px": 5000,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 100,
+              "h": 100
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CP-05",
+      "kind": "rule",
+      "rule": "COLOR-PALETTE",
+      "facts": {
+        "colors": {
+          "raster": {
+            "w": 100,
+            "h": 100
+          },
+          "entries": [
+            {
+              "rgb": [
+                200,
+                40,
+                200
+              ],
+              "px": 600,
+              "bbox": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 6
+              }
+            },
+            {
+              "rgb": [
+                31,
+                94,
+                66
+              ],
+              "px": 5400,
+              "bbox": {
+                "x": 0,
+                "y": 6,
+                "w": 100,
+                "h": 54
+              }
+            },
+            {
+              "rgb": [
+                240,
+                230,
+                210
+              ],
+              "px": 4000,
+              "bbox": {
+                "x": 0,
+                "y": 60,
+                "w": 100,
+                "h": 40
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": "fail",
+        "code": "PALETTE_OFF_MAJOR",
+        "metrics": {
+          "total_px": 10000,
+          "match_px": 9400,
+          "near_px": 0,
+          "off_px": 600,
+          "noise_px": 0,
+          "off_bp": 600,
+          "near_bp": 0
+        },
+        "evidence": [
+          {
+            "kind": "color",
+            "ref": "copper",
+            "rgb": [
+              200,
+              40,
+              200
+            ],
+            "px": 600,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 100,
+              "h": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CP-06",
+      "kind": "rule",
+      "rule": "COLOR-PALETTE",
+      "facts": {
+        "colors": {
+          "raster": {
+            "w": 100,
+            "h": 100
+          },
+          "entries": [
+            {
+              "rgb": [
+                200,
+                40,
+                200
+              ],
+              "px": 400,
+              "bbox": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 4
+              }
+            },
+            {
+              "rgb": [
+                31,
+                94,
+                66
+              ],
+              "px": 5600,
+              "bbox": {
+                "x": 0,
+                "y": 4,
+                "w": 100,
+                "h": 56
+              }
+            },
+            {
+              "rgb": [
+                240,
+                230,
+                210
+              ],
+              "px": 4000,
+              "bbox": {
+                "x": 0,
+                "y": 60,
+                "w": 100,
+                "h": 40
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": "warn",
+        "code": "PALETTE_OFF_MINOR",
+        "metrics": {
+          "total_px": 10000,
+          "match_px": 9600,
+          "near_px": 0,
+          "off_px": 400,
+          "noise_px": 0,
+          "off_bp": 400,
+          "near_bp": 0
+        },
+        "evidence": [
+          {
+            "kind": "color",
+            "ref": "copper",
+            "rgb": [
+              200,
+              40,
+              200
+            ],
+            "px": 400,
+            "bbox": {
+              "x": 0,
+              "y": 0,
+              "w": 100,
+              "h": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CP-07",
+      "kind": "rule",
+      "rule": "COLOR-PALETTE",
+      "facts": {
+        "colors": {
+          "raster": {
+            "w": 100,
+            "h": 100
+          },
+          "entries": [
+            {
+              "rgb": [
+                31,
+                94,
+                66
+              ],
+              "px": 5950,
+              "bbox": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 100
+              }
+            },
+            {
+              "rgb": [
+                240,
+                230,
+                210
+              ],
+              "px": 4000,
+              "bbox": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 100
+              }
+            },
+            {
+              "rgb": [
+                200,
+                40,
+                200
+              ],
+              "px": 50,
+              "bbox": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 100
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": "pass",
+        "code": "PALETTE_OK",
+        "metrics": {
+          "total_px": 10000,
+          "match_px": 9950,
+          "near_px": 0,
+          "off_px": 0,
+          "noise_px": 50,
+          "off_bp": 0,
+          "near_bp": 0
+        },
+        "evidence": []
+      }
+    },
+    {
+      "id": "CP-08",
+      "kind": "rule",
+      "rule": "COLOR-PALETTE",
+      "facts": {
+        "colors": {
+          "raster": {
+            "w": 4,
+            "h": 4
+          },
+          "entries": [
+            {
+              "rgb": [
+                31,
+                94,
+                66
+              ],
+              "px": 10,
+              "bbox": {
+                "x": 0,
+                "y": 0,
+                "w": 4,
+                "h": 4
+              }
+            },
+            {
+              "rgb": [
+                200,
+                40,
+                200
+              ],
+              "px": 2,
+              "bbox": {
+                "x": 2,
+                "y": 1,
+                "w": 2,
+                "h": 1
+              }
+            },
+            {
+              "rgb": [
+                240,
+                230,
+                210
+              ],
+              "px": 4,
+              "bbox": {
+                "x": 1,
+                "y": 2,
+                "w": 3,
+                "h": 2
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": "fail",
+        "code": "PALETTE_OFF_MAJOR",
+        "metrics": {
+          "total_px": 16,
+          "match_px": 14,
+          "near_px": 0,
+          "off_px": 2,
+          "noise_px": 0,
+          "off_bp": 1250,
+          "near_bp": 0
+        },
+        "evidence": [
+          {
+            "kind": "color",
+            "ref": "copper",
+            "rgb": [
+              200,
+              40,
+              200
+            ],
+            "px": 2,
+            "bbox": {
+              "x": 2,
+              "y": 1,
+              "w": 2,
+              "h": 1
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

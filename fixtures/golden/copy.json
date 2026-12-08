@@ -1,0 +1,689 @@
+{
+  "family": "copy",
+  "cases": [
+    {
+      "id": "CD-01",
+      "kind": "rule",
+      "rule": "COPY-DISCLAIMER",
+      "facts": {
+        "campaign": {
+          "id": "cmp-1",
+          "offer_types": [
+            "price_discount"
+          ],
+          "substantiation_ids": []
+        },
+        "copy_blocks": [
+          {
+            "id": "t1",
+            "role": "legal",
+            "text": "Terms apply. See store."
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "DISCLAIMER_OK",
+        "metrics": {
+          "required": 1,
+          "found": 1,
+          "wrong_role": 0,
+          "missing": 0
+        },
+        "evidence": [
+          {
+            "kind": "text",
+            "ref": "D-001",
+            "unit": "t1",
+            "start": 0,
+            "end": 11,
+            "matched": "terms apply"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CD-02",
+      "kind": "rule",
+      "rule": "COPY-DISCLAIMER",
+      "facts": {
+        "campaign": {
+          "id": "cmp-1",
+          "offer_types": [
+            "price_discount"
+          ],
+          "substantiation_ids": []
+        },
+        "copy_blocks": [
+          {
+            "id": "h1",
+            "role": "heading",
+            "text": "Save big"
+          },
+          {
+            "id": "l1",
+            "role": "legal",
+            "text": "Photo is illustrative."
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "code": "DISCLAIMER_MISSING",
+        "metrics": {
+          "required": 1,
+          "found": 0,
+          "wrong_role": 0,
+          "missing": 1
+        },
+        "evidence": []
+      }
+    },
+    {
+      "id": "CD-03",
+      "kind": "rule",
+      "rule": "COPY-DISCLAIMER",
+      "facts": {
+        "campaign": {
+          "id": "cmp-1",
+          "offer_types": [
+            "price_discount"
+          ],
+          "substantiation_ids": []
+        },
+        "copy_blocks": [
+          {
+            "id": "b1",
+            "role": "body",
+            "text": "Terms apply to all orders"
+          }
+        ]
+      },
+      "expected": {
+        "status": "warn",
+        "code": "DISCLAIMER_WRONG_ROLE",
+        "metrics": {
+          "required": 1,
+          "found": 0,
+          "wrong_role": 1,
+          "missing": 0
+        },
+        "evidence": [
+          {
+            "kind": "text",
+            "ref": "D-001",
+            "unit": "b1",
+            "start": 0,
+            "end": 11,
+            "matched": "terms apply"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CD-04",
+      "kind": "rule",
+      "rule": "COPY-DISCLAIMER",
+      "facts": {
+        "campaign": {
+          "id": "cmp-1",
+          "offer_types": [],
+          "substantiation_ids": []
+        },
+        "copy_blocks": []
+      },
+      "expected": {
+        "status": "na",
+        "code": "DISCLAIMER_NOT_REQUIRED",
+        "metrics": {
+          "required": 0,
+          "found": 0,
+          "wrong_role": 0,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "id": "CD-05",
+      "kind": "rule",
+      "rule": "COPY-DISCLAIMER",
+      "facts": {
+        "campaign": {
+          "id": "cmp-1",
+          "offer_types": [
+            "price_discount",
+            "sweepstakes"
+          ],
+          "substantiation_ids": []
+        },
+        "copy_blocks": [
+          {
+            "id": "l1",
+            "role": "legal",
+            "text": "TERMS APPLY. No purchase necessary."
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "DISCLAIMER_OK",
+        "metrics": {
+          "required": 2,
+          "found": 2,
+          "wrong_role": 0,
+          "missing": 0
+        },
+        "evidence": [
+          {
+            "kind": "text",
+            "ref": "D-001",
+            "unit": "l1",
+            "start": 0,
+            "end": 11,
+            "matched": "terms apply"
+          },
+          {
+            "kind": "text",
+            "ref": "D-002",
+            "unit": "l1",
+            "start": 13,
+            "end": 34,
+            "matched": "no purchase necessary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CB-01",
+      "kind": "rule",
+      "rule": "COPY-BANNED",
+      "facts": {
+        "copy_blocks": [
+          {
+            "id": "h1",
+            "role": "heading",
+            "text": "Guaranteed to love it"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "code": "BANNED_FOUND",
+        "metrics": {
+          "matches": 1,
+          "distinct_phrases": 1
+        },
+        "evidence": [
+          {
+            "kind": "text",
+            "ref": "B-001",
+            "unit": "h1",
+            "start": 0,
+            "end": 10,
+            "matched": "guaranteed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CB-02",
+      "kind": "rule",
+      "rule": "COPY-BANNED",
+      "facts": {
+        "copy_blocks": [
+          {
+            "id": "b1",
+            "role": "body",
+            "text": "A risk-free trial. Truly risk free!"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "code": "BANNED_FOUND",
+        "metrics": {
+          "matches": 2,
+          "distinct_phrases": 1
+        },
+        "evidence": [
+          {
+            "kind": "text",
+            "ref": "B-003",
+            "unit": "b1",
+            "start": 2,
+            "end": 11,
+            "matched": "risk free"
+          },
+          {
+            "kind": "text",
+            "ref": "B-003",
+            "unit": "b1",
+            "start": 25,
+            "end": 34,
+            "matched": "risk free"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CB-03",
+      "kind": "rule",
+      "rule": "COPY-BANNED",
+      "facts": {
+        "copy_blocks": [
+          {
+            "id": "b1",
+            "role": "body",
+            "text": "Warm mugs for cold mornings"
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "BANNED_NONE",
+        "metrics": {
+          "matches": 0,
+          "distinct_phrases": 0
+        },
+        "evidence": []
+      }
+    },
+    {
+      "id": "CB-04",
+      "kind": "rule",
+      "rule": "COPY-BANNED",
+      "facts": {
+        "copy_blocks": [
+          {
+            "id": "b1",
+            "role": "body",
+            "text": "Unguaranteed results are not a thing"
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "BANNED_NONE",
+        "metrics": {
+          "matches": 0,
+          "distinct_phrases": 0
+        },
+        "evidence": []
+      }
+    },
+    {
+      "id": "CC-01",
+      "kind": "rule",
+      "rule": "COPY-CLAIM",
+      "facts": {
+        "today": "2026-12-08",
+        "campaign": {
+          "id": "cmp-1",
+          "offer_types": [],
+          "substantiation_ids": []
+        },
+        "copy_blocks": [
+          {
+            "id": "b1",
+            "role": "body",
+            "text": "Clinically proven comfort"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "code": "CLAIM_UNSUBSTANTIATED",
+        "metrics": {
+          "matches": 1,
+          "unsubstantiated": 1,
+          "expired": 0,
+          "substantiated": 0
+        },
+        "evidence": [
+          {
+            "kind": "text",
+            "ref": "C-001",
+            "unit": "b1",
+            "start": 0,
+            "end": 17,
+            "matched": "clinically proven"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CC-02",
+      "kind": "rule",
+      "rule": "COPY-CLAIM",
+      "facts": {
+        "today": "2026-12-08",
+        "campaign": {
+          "id": "cmp-1",
+          "offer_types": [],
+          "substantiation_ids": [
+            "SUB-100"
+          ]
+        },
+        "copy_blocks": [
+          {
+            "id": "b1",
+            "role": "body",
+            "text": "Clinically proven comfort"
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "CLAIM_SUBSTANTIATED",
+        "metrics": {
+          "matches": 1,
+          "unsubstantiated": 0,
+          "expired": 0,
+          "substantiated": 1
+        },
+        "evidence": [
+          {
+            "kind": "text",
+            "ref": "C-001",
+            "unit": "b1",
+            "start": 0,
+            "end": 17,
+            "matched": "clinically proven"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CC-03",
+      "kind": "rule",
+      "rule": "COPY-CLAIM",
+      "facts": {
+        "today": "2027-01-05",
+        "campaign": {
+          "id": "cmp-1",
+          "offer_types": [],
+          "substantiation_ids": [
+            "SUB-200"
+          ]
+        },
+        "copy_blocks": [
+          {
+            "id": "b1",
+            "role": "body",
+            "text": "Sustainably sourced cotton"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "code": "CLAIM_EXPIRED",
+        "metrics": {
+          "matches": 1,
+          "unsubstantiated": 0,
+          "expired": 1,
+          "substantiated": 0
+        },
+        "evidence": [
+          {
+            "kind": "text",
+            "ref": "C-002",
+            "unit": "b1",
+            "start": 0,
+            "end": 19,
+            "matched": "sustainably sourced"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CC-04",
+      "kind": "rule",
+      "rule": "COPY-CLAIM",
+      "facts": {
+        "today": "2026-12-31",
+        "campaign": {
+          "id": "cmp-1",
+          "offer_types": [],
+          "substantiation_ids": [
+            "SUB-200"
+          ]
+        },
+        "copy_blocks": [
+          {
+            "id": "b1",
+            "role": "body",
+            "text": "Sustainably sourced cotton"
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "CLAIM_SUBSTANTIATED",
+        "metrics": {
+          "matches": 1,
+          "unsubstantiated": 0,
+          "expired": 0,
+          "substantiated": 1
+        },
+        "evidence": [
+          {
+            "kind": "text",
+            "ref": "C-002",
+            "unit": "b1",
+            "start": 0,
+            "end": 19,
+            "matched": "sustainably sourced"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CC-05",
+      "kind": "rule",
+      "rule": "COPY-CLAIM",
+      "facts": {
+        "today": "2026-12-08",
+        "campaign": {
+          "id": "cmp-1",
+          "offer_types": [],
+          "substantiation_ids": [
+            "SUB-100"
+          ]
+        },
+        "copy_blocks": [
+          {
+            "id": "b1",
+            "role": "body",
+            "text": "Sustainably sourced cotton"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "code": "CLAIM_UNSUBSTANTIATED",
+        "metrics": {
+          "matches": 1,
+          "unsubstantiated": 1,
+          "expired": 0,
+          "substantiated": 0
+        },
+        "evidence": [
+          {
+            "kind": "text",
+            "ref": "C-002",
+            "unit": "b1",
+            "start": 0,
+            "end": 19,
+            "matched": "sustainably sourced"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CC-06",
+      "kind": "rule",
+      "rule": "COPY-CLAIM",
+      "facts": {
+        "today": "2026-12-08",
+        "campaign": {
+          "id": "cmp-1",
+          "offer_types": [],
+          "substantiation_ids": []
+        },
+        "copy_blocks": [
+          {
+            "id": "b1",
+            "role": "body",
+            "text": "Soft cotton"
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "CLAIM_NONE",
+        "metrics": {
+          "matches": 0,
+          "unsubstantiated": 0,
+          "expired": 0,
+          "substantiated": 0
+        },
+        "evidence": []
+      }
+    },
+    {
+      "id": "CT-01",
+      "kind": "rule",
+      "rule": "COPY-TONE",
+      "facts": {
+        "copy_blocks": [
+          {
+            "id": "h1",
+            "role": "heading",
+            "text": "An amazing, revolutionary mug!"
+          }
+        ]
+      },
+      "expected": {
+        "status": "warn",
+        "code": "TONE_WORDS",
+        "metrics": {
+          "discouraged": 2,
+          "exclamations": 1
+        },
+        "evidence": [
+          {
+            "kind": "text",
+            "ref": "TONE-WORD",
+            "unit": "h1",
+            "start": 3,
+            "end": 10,
+            "matched": "amazing"
+          },
+          {
+            "kind": "text",
+            "ref": "TONE-WORD",
+            "unit": "h1",
+            "start": 12,
+            "end": 25,
+            "matched": "revolutionary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CT-02",
+      "kind": "rule",
+      "rule": "COPY-TONE",
+      "facts": {
+        "copy_blocks": [
+          {
+            "id": "b1",
+            "role": "body",
+            "text": "Warm mugs. Great gifts! Cozy nights!"
+          }
+        ]
+      },
+      "expected": {
+        "status": "warn",
+        "code": "TONE_EXCLAIM",
+        "metrics": {
+          "discouraged": 0,
+          "exclamations": 2
+        },
+        "evidence": [
+          {
+            "kind": "text",
+            "ref": "TONE-EXCLAIM",
+            "unit": "b1",
+            "start": 22,
+            "end": 23,
+            "matched": "!"
+          },
+          {
+            "kind": "text",
+            "ref": "TONE-EXCLAIM",
+            "unit": "b1",
+            "start": 35,
+            "end": 36,
+            "matched": "!"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CT-03",
+      "kind": "rule",
+      "rule": "COPY-TONE",
+      "facts": {
+        "copy_blocks": [
+          {
+            "id": "b1",
+            "role": "body",
+            "text": "Warm mugs for cold mornings."
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "TONE_OK",
+        "metrics": {
+          "discouraged": 0,
+          "exclamations": 0
+        },
+        "evidence": []
+      }
+    },
+    {
+      "id": "CT-04",
+      "kind": "rule",
+      "rule": "COPY-TONE",
+      "facts": {
+        "copy_blocks": [
+          {
+            "id": "h1",
+            "role": "heading",
+            "text": "Hurry in today"
+          }
+        ]
+      },
+      "expected": {
+        "status": "warn",
+        "code": "TONE_WORDS",
+        "metrics": {
+          "discouraged": 1,
+          "exclamations": 0
+        },
+        "evidence": [
+          {
+            "kind": "text",
+            "ref": "TONE-WORD",
+            "unit": "h1",
+            "start": 0,
+            "end": 5,
+            "matched": "hurry"
+          }
+        ]
+      }
+    }
+  ]
+}
