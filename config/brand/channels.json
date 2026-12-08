@@ -1,0 +1,8 @@
+{
+  "_note": "Illustrative values. Pixel sizes are chosen for hand arithmetic, not taken from any platform's specification.",
+  "channels": {
+    "web_banner": { "logo_required": true, "min_logo_width_px": 120, "min_size_px": { "heading": 24, "body": 14, "legal": 10 } },
+    "social_post": { "logo_required": true, "min_logo_width_px": 160, "min_size_px": { "heading": 36, "body": 20, "legal": 14 } },
+    "email_header": { "logo_required": false, "min_logo_width_px": 100, "min_size_px": { "heading": 22, "body": 14, "legal": 10 } }
+  }
+}
