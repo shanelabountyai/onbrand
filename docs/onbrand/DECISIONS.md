@@ -1,0 +1,62 @@
+# onbrand: decisions
+
+This file outranks the PRD and the plans where they differ. Rows are never edited or renumbered; a change is a new row
+that names the row it replaces.
+
+Rows D-001 to D-029 were made by Claude on 2026-12-08 in a scheduled run with nobody watching. Shane asked for no
+questions: each row is the most reasonable reading, and a row marked **default awaiting Shane** stays in force until he
+says otherwise. "Run prompt" means the stored prompt of that scheduled task. Shane chose the project in chat on
+2026-12-07 at about 12:40 PM CT; that choice is recorded here as a decision made in chat (CLAUDE.md rule), and no
+other chat decision is assumed.
+
+## Set-up and run decisions
+
+| ID | Decision | Why | Option not taken |
+|---|---|---|---|
+| D-001 | **Stack: a clone of saas-foundation v1.7.0** (Next.js 16, Prisma 7, PostgreSQL 17, vitest, Playwright, Node 22). **Default awaiting Shane.** | Run prompt. | A different stack. |
+| D-002 | **Port 9300, recorded but not verified against the owner's port table.** The cloud session cannot read `~/.claude/CLAUDE.md`. The run prompt lists the ports already taken (4600 to 5900, 6100, 6200, 6500, 7200 to 7800, 8100 to 8400, 8600, 9100, 9200) and names 9300. `scripts/new-project.ts` accepted it. **Default awaiting Shane.** | Run prompt. | Stopping to confirm: the owner said not to ask. |
+| D-003 | **The v1.7.0 tree is copied; onbrand shares no git history with the template.** `main` already had its own root commit (`6a0435a`, a README). The tree was taken with `git archive` from the tag, fetched read-only (`git fetch ... tag v1.7.0`, then `git archive`); nothing was pushed to saas-foundation. Later template releases are hand ports. | Run prompt; joining histories would need a force-push. | Rebuilding `main` on the template's history. |
+| D-004 | **Phase 0 uses the tag v1.7.0 (`493840685c35`), not saas-foundation `main` (`b3805a8`, the run prompt's preflight).** `FOUNDATION_VERSION` says `v1.7.0` and `foundation:drift` compares against it. | The version file and the drift check name the release a clone started from. | Copying `main`, which would drift from its own version file. |
+| D-005 | **`billing` is removed by the template's own recipe** (`removeModule('.', 'billing')` in `scripts/foundation-modules.ts`): 17 files changed (13 insertions, 620 deletions). That recipe deletes `tests/invariants/inv-12-webhooks.test.ts` and `e2e/billing.spec.ts`, which test the removed module, and removes one marked line from the template-owned `src/core/db/cross-org.ts`; `foundation:drift` accepts exactly this and printed `clean against v1.7.0 (modules removed: billing)`. No other test was touched. The `STRIPE_*` names stay in `.env.example` because INV-14 ties that file to `src/core/env.ts`. `notifications`, `sso` and `apikeys` stay, unwired (PRD Decision 8). **Default awaiting Shane.** | Run prompt ("billing expected"). | Removing `notifications` too, which would make "nothing is sent" structural. |
+| D-006 | **This repository's copy of `CLONES.md` is left as the template wrote it.** The template's checklist asks for a row in the template's own `CLONES.md`, which this run may not write (the template is read-only). The row text is a "You:" step in `NEXT.md`. | The copy is a snapshot of the template's registry. | Adding a row to the copy, which would then disagree with the template's file. |
+| D-007 | **Pull requests are drafts, stacked, and this run merges nothing.** `kickoff` into `main`; `phase-1` into `kickoff`. The nightly merge loop handles merge-if-green under Shane's policy. For what "green" means here, the conditions in intake-sla's D-009 are used as a working definition (no unfixed must-fix review item; every check run on the head commit succeeded; mergeable; the head is the pushed commit; a merge commit, never a squash or rebase; a pull request that touches Prisma migrations waits for Shane). **That is an assumption: the policy text itself was not available to this run.** | Run prompt. | Merging when CI is green. |
+| D-008 | **Commit order: tree copy, Phase 0, then the kit and PRD, then the Phase 1 plan; Phase 1 on its own branch.** The run prompt's scope order is the order of work products, not of commits. | CI is the only place the whole gate can run (D-009). | |
+| D-009 | **`npm ci` exits 1 in the cloud session: its `postinstall` (`prisma generate`) is refused by the network policy** (`binaries.prisma.sh`, HTTP 403, "agent proxy: no rule or network setting allows this host"). `node_modules/` is installed (400 entries). No workaround was tried: no checksum-ignore variable, no stub engine, no other mirror. The local gate then fails only for the missing generated client (`@/generated/prisma/*`; 177 typecheck errors, 39 failed test files with 95 tests passing, the build's module-not-found) and for the missing `rsync` binary (`foundation:check-modules`). CI decides. The printed results are in `NEXT.md`. | Run prompt: record, do not work around beyond what the template documents. | Stand-ins for the engine. |
+| D-010 | **Local `foundation:drift` ran against the real v1.7.0 tag**, fetched read-only into the local repository (`git fetch https://github.com/shanelabountyai/saas-foundation tag v1.7.0`, ref `493840685c35`). No tag was pushed. | The run prompt allows the template tag to be fetched locally. | |
+| D-011 | **Shane's standing "model-fit check" was not run as a pause.** His preferences ask for a recommendation among Fable, Opus, Sonnet and Haiku, and a wait for his pick, before a multi-step build. A scheduled run has nobody to wait for and the run prompt says not to ask. The run used its configured model. Recorded recommendation: **Fable** for reviewing the PRD's hand-derived expected values (a wrong expected value is expensive and freezes into a fixture); **Opus** for Phase 1 engine code (ordinary code work); Sonnet for the mechanical steps. | Run prompt over standing preference. | Stopping to ask. |
+| D-012 | **Kit layout.** `CLAUDE.md`, `NEXT.md`, `README.md` at the root; everything else under `docs/onbrand/`. Planned code homes: `src/lib/brand/` (pure checks), `config/brand/` (illustrative rule data), `fixtures/` (golden cases and image fixtures), `tests/brand/`, `tools/` (Python stdlib oracle and image generator), `scripts/brand/`, and from Phase 2 `prisma/schema/brand.prisma` and `src/app/o/[org]/brand/`. | Shape of intake-sla. | |
+| D-013 | **Sources read.** Read in full: template README, `scripts/new-project.ts`, `CLONES.md`, `IMPLEMENTATION_PLAN.md`; intake-sla `CLAUDE.md`, `README.md`, `IMPLEMENTATION_PLAN.md`, `PHASE-1-PLAN.md`, the head of `DECISIONS.md` and the top of `NEXT.md`. **Not read in full:** the template's `FOUNDATION_SPEC.md` (headings only, plus `src/core/authz/permissions.ts` for the roles) and intake-sla's `PRD.md` (line count only). **uptake could not be read:** the repository was not attached to this run and `gh api` returned HTTP 403, so no reference was taken from it. | Honesty rule 8. | |
+
+## Product defaults from the PRD's "Decisions for Shane"
+
+Each is a **default awaiting Shane**. The number in brackets is the PRD's decision number.
+
+| ID | Default in force | Options offered |
+|---|---|---|
+| D-014 | **[1] Roles: the template role is the security floor, and a clone-owned desk profile says what a person does.** Requester = `member`; reviewer and legal reviewer = `scorekeeper` plus a desk profile; brand manager = `admin` or `owner`. | (b) template roles only; (c) new roles upstream. |
+| D-015 | **[2] Colour metric: squared RGB distance, integers only.** Match at most 12 squared, near at most 30 squared. | (b) redmean weighted RGB; (c) a CIELAB distance (breaks the integer rule). |
+| D-016 | **[3] Layout comes from a manifest supplied with the upload; the fake vision assist may only suggest.** | (b) the assist sets it; (c) a real detector later. |
+| D-017 | **[4] A clean asset is `cleared` automatically.** | (b) always reviewed; (c) a sample reviewed. |
+| D-018 | **[5] Override: `legal` or `manager`; only `legal` when a legal rule failed.** | (b) manager only; (c) any reviewer. |
+| D-019 | **[6] Self-review is forbidden** (event result code `REJECTED_SELF_REVIEW`). | (b) allowed with a reason. |
+| D-020 | **[7] Copy matching is by whole ASCII token, English.** | (b) substring; (c) Unicode-aware with stemming. |
+| D-021 | **[8] Remove `billing` only.** (As D-005.) | (b) also remove `notifications`. |
+| D-022 | **[9] v1 upload is a manifest plus an optional PNG whose bytes are not stored (hash and size only).** | (b) store the file; (c) manifest only. |
+| D-023 | **[10] A submission is judged under the rule-set version in force when it was submitted; a resubmission under the then-current one.** | (b) always the current one. |
+| D-024 | **[11] Reason minimums: 10 characters for `changes_requested`, 20 for `override_approved`** (illustrative). | (b) other numbers; (c) none. |
+| D-025 | **[12] The brand is "Brindlewood Goods", invented; no trademark search was run.** | (b) a name Shane chooses. |
+
+## Judgment calls made while writing the PRD
+
+| ID | Decision | Why | Option not taken |
+|---|---|---|---|
+| D-026 | **A fifth rule status, `na`, for a rule that does not apply** (no logo required, no disclaimer required, assist off). The run prompt asks for "pass / warn / fail per rule". `na` counts in no verdict. | A rule that does not apply should not read as a pass. | Reporting `pass` with a "not applicable" code. |
+| D-027 | **The assist rules can only return `pass` ("no concern raised by the fixture") or `warn`, never `fail`, and never change another rule's result.** A fixture verdict outside the closed set is invalid and falls back. The interface must say a fake-model `pass` is not an assessment. | CLAUDE.md rules 5 and 7 (code decides; the fake stays a fake). | Letting the fake model fail an asset. |
+| D-028 | **Event result codes: seven, in the PRD's section 2 precedence** (`REJECTED_UNKNOWN_EVENT`, `_BAD_STATE`, `_ROLE`, `_SELF_REVIEW`, `_VERDICT`, `_REASON`, `ACCEPTED`). A new code needs a row here first. | Non-negotiable 5. | |
+| D-029 | **The PRD's expected values were derived with the arithmetic shown, then recomputed by two throwaway scripts kept outside the repository (colour, size, aspect and clear-space arithmetic; text offsets, ratios and date comparisons). Every value agreed on the first pass; the lifecycle cases and the verdict counts were checked by reading only. The committed oracle is a Phase 1 deliverable and is a further check, not proof (two readings of one text). The golden fixtures are not hand-derived independently of the author of the engines. | Honesty rule 7. | |
+
+## Phase 1 plan defaults
+
+| ID | Default in force | Options offered |
+|---|---|---|
+| D-030 | **Phase 1 plan defaults (`PHASE-1-PLAN.md`, Decisions 1 to 5):** the oracle is Python standard library in `tools/`; golden fixtures are JSON files under `fixtures/golden/` with a hashed manifest; 2,000 generated oracle cases (a choice, not a coverage claim); small PNG fixtures rendered from the golden grids by a checked-in script; the Phase 1 commands are added as steps to the existing `ci` job. **Default awaiting Shane.** | An oracle in TypeScript; fixtures in a Markdown block; another case count; JSON grids only; a separate CI job. |
