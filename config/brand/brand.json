@@ -1,8 +1,16 @@
 {
   "_note": "Illustrative values chosen so the PRD's worked examples can be derived by hand. Not a benchmark or a recommendation. Brindlewood Goods is an invented brand.",
   "version": "illustrative-1",
-  "brand": { "name": "Brindlewood Goods" },
-  "logo": { "master": { "w": 400, "h": 100 }, "clear_space_bp": 5000 },
+  "brand": {
+    "name": "Brindlewood Goods"
+  },
+  "logo": {
+    "master": {
+      "w": 400,
+      "h": 100
+    },
+    "clear_space_bp": 5000
+  },
   "bands": {
     "logo_size_warn_bp": 1000,
     "clear_space_warn_bp": 1000,
@@ -10,7 +18,22 @@
     "aspect_pass_bp": 200,
     "aspect_warn_bp": 500
   },
-  "colour": { "match_distance": 12, "near_distance": 30, "noise_bp": 100, "fail_off_bp": 500 },
-  "tone": { "max_exclamations": 1 },
-  "reason_min_chars": { "changes_requested": 10, "override_approved": 20 }
+  "colour": {
+    "match_distance": 12,
+    "near_distance": 30,
+    "noise_bp": 100,
+    "fail_off_bp": 500
+  },
+  "tone": {
+    "max_exclamations": 1
+  },
+  "reason_min_chars": {
+    "changes_requested": 10,
+    "override_approved": 20
+  },
+  "legal_rules": [
+    "COPY-DISCLAIMER",
+    "COPY-BANNED",
+    "COPY-CLAIM"
+  ]
 }
