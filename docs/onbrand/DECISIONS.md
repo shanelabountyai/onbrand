@@ -92,3 +92,16 @@ changes. Rows D-030 and the Phase 2 plan's choices were not part of this chat an
 | D-046 | **Confirms D-023 (decision 10, rule-set versioning):** a submission is judged under the version in force when it was submitted. | Shane's choice in chat. | Always the current version. |
 | D-047 | **Confirms D-024 (decision 11, reason minimums):** 10 characters for changes, 20 for an override (illustrative). | Shane's choice in chat. | Other numbers; no minimum. |
 | D-048 | **Confirms D-025 (decision 12, brand name):** "Brindlewood Goods", invented; still no trademark search run. | Shane's choice in chat. | A name Shane chooses. |
+
+## Phase 1 and Phase 2 plan choices made in chat (2026-12-08, about 2:14 to 2:20 PM CT)
+
+Shane walked the five Phase 1 and four Phase 2 "Decisions for Shane" in the same chat and chose the recommended default
+for each. No earlier row is edited; no plan, config, fixture or code changes.
+
+| ID | Decision | Why | Option not taken |
+|---|---|---|---|
+| D-049 | **Confirms D-030 (`PHASE-1-PLAN.md`, Decisions 1 to 5):** Python standard-library oracle in `tools/`; JSON golden fixtures with a hashed manifest; a fixed 2,000 generated cases (a choice, not a coverage claim); small PNG fixtures rendered from the golden grids by a checked-in script; Phase 1 commands added as steps to the existing `ci` job. | Shane's choice in chat. | A TypeScript oracle; fixtures in Markdown; another case count; JSON grids only; a separate CI job. |
+| D-050 | **`PHASE-2-PLAN.md` Decision 1:** a submission's validated facts are held as JSON (`factsJson`) on the submission. | Shane's choice in chat. | Normalising logos, runs and colours into tables. |
+| D-051 | **`PHASE-2-PLAN.md` Decision 2:** rule sets are stored as one immutable row per version holding the six documents. | Shane's choice in chat. | A table per rule family. |
+| D-052 | **`PHASE-2-PLAN.md` Decision 3:** keep everything; no retention window (the audit trail is append-only). | Shane's choice in chat. | A retention window, which needs a deletion path. |
+| D-053 | **`PHASE-2-PLAN.md` Decision 4:** the requester uploads the layout manifest, validated by `parseFacts`. | Shane's choice in chat. | Only a reviewer. |
