@@ -47,8 +47,14 @@ src/lib/brand/)`; `fixtures:check` `0 problems (9 golden files match MANIFEST.js
 | `npm run typecheck` | exit 0 |
 | `npm test` (RLS off) | 52 files, **540 passed, 24 skipped** (564) |
 | `npm run build` | `Compiled successfully` |
-| RLS enforce leg, local (`RLS_MODE=enforce`, `DATABASE_URL` = the app role): `vitest run tests/brand-db tests/invariants` | 28 files: 247 passed, 1 skipped, **1 failed**: template-owned `inv-40-41-apikeys` "the 121st read in a minute is 429" got 200. Rerun alone twice in enforce mode: 32 passed, 32 passed. Read as a minute-window timing flake in a template test (not edited); CI's enforce leg decides |
+| RLS enforce leg, local (`RLS_MODE=enforce`, `DATABASE_URL` = the app role): `vitest run tests/brand-db tests/invariants` | 28 files: 247 passed, 1 skipped, **1 failed**: template-owned `inv-40-41-apikeys` "the 121st read in a minute is 429" got 200. Rerun alone twice in enforce mode: 32 passed, 32 passed. Read as a minute-window timing flake in a template test (not edited). CI's matrix runs only `rls: off`, so this local run is the only enforce-leg run |
 | `npm run test:e2e` | **not run** this session (Phase 2 adds no page); CI runs it |
+
+### CI result
+
+PR #4 at `540179a` (run 48156066800), read with `gh pr checks 4 --watch`: `ci (off)` **pass** (4m32s), `modules-removed`
+**pass** (1m10s). The matrix has only `rls: off`; the enforce leg ran only locally (table above). This NEXT.md commit
+triggers one more docs-only run that this file does not record.
 
 The INV-01..04/22 harness discovered the 9 new actions. Its first run found `resubmitSubmission` answering an org-B id
 with a hash-format error before `notFound()` (INV-02); fixed in the store (D-066). The 8 golden lifecycle cases matched
@@ -73,7 +79,7 @@ fixed across versions (D-065); input errors refused before any write (D-066); `c
   `decisions-chat-2026-12-08` (PR #3), stacked on `phase-1` (PR #2) and `kickoff` (PR #1); merge those first.
 - **You:** review `docs/onbrand/PHASE-3-PLAN.md` and its four decisions before Phase 3 starts.
 - **You:** port **9300** is still not in the port table in `~/.claude/CLAUDE.md` (next-free there says 6600); add the onbrand row.
-- **You:** if `inv-40-41-apikeys` fails in CI's enforce leg too, it is a template test; report it to saas-foundation rather than editing it here.
+- **You:** CI runs only the `rls: off` leg unless the repo variable `RLS_ENFORCE` is `1` (`.github/workflows/ci.yml` line 17); set it if you want the enforce leg on every PR. If `inv-40-41-apikeys` flakes again in an enforce run, it is a template test: report it to saas-foundation rather than editing it here.
 
 ---
 
