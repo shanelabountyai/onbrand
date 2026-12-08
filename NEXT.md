@@ -32,7 +32,12 @@ you have reviewed this; it touches migrations, so you merge it (D-007). Phase 1 
 
 ### CI result
 
-_(filled in after the pull request's checks finish; if this line is still here, they had not)_
+CI on `7cb4a0e` (the head of `phase-1` when PR #2 opened, run 48112129384), read with `gh api` (check runs and job steps):
+`ci (off)` **success**, `modules-removed` **success**. In `ci (off)` every step succeeded, including the added ones:
+`npm run brand:lint`, `npm run fixtures:check`, `npm run brand:eval`, `npm run test:brand`, the oracle's Python unit
+tests and the regenerate-and-compare of the oracle answers; then `npx vitest run` (the whole suite) and Playwright.
+`kickoff` at `b242dbf`: both jobs **success**. The log text was not read, only conclusions; the `brand:eval` count is
+the one printed locally. This commit (NEXT.md only) triggers one more docs-only run that this file does not record.
 
 ### What the checks do and do not show
 
