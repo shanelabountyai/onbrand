@@ -1,0 +1,74 @@
+// onbrand's own tables (Phase 2). Facts only: a submission's state, verdict, queue and age are replayed from its events
+// on read and never stored (CLAUDE.md non-negotiable 3). RuleSetVersion, Submission and SubmissionEvent are immutable: a
+// trigger refuses UPDATE and DELETE except by the whole workspace's deletion (D-061). Member ids carry no foreign key,
+// like Invite.invitedById: the rows outlive a removed member.
+
+/// One version of the six rule documents (D-051), validated by parseRules before insert. A change is a new row.
+model RuleSetVersion {
+  id          String            @id @default(uuid()) @db.Uuid
+  orgId       String            @db.Uuid
+  org         Org               @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  version     String // brand.json "version"
+  docs        Json // { brand, channels, palette, typography, copy, assist }
+  createdById String?           @db.Uuid // null for the version first loaded from config/brand/ (D-062)
+  createdAt   DateTime          @default(now()) @db.Timestamptz(6)
+  checks      SubmissionEvent[]
+
+  @@unique([orgId, version])
+  @@index([orgId])
+}
+
+/// What a member does on the desk (PRD sections 1 and 9). The template role stays the security floor.
+model BrandProfile {
+  id        String   @id @default(uuid()) @db.Uuid
+  orgId     String   @db.Uuid
+  org       Org      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  userId    String   @db.Uuid
+  deskRole  String // requester | reviewer | legal | manager
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  @@unique([orgId, userId])
+  @@index([orgId])
+}
+
+/// A piece of creative and its version-1 facts (D-050). The uploaded bytes are not stored, only hash and size (D-045).
+model Submission {
+  id          String            @id @default(uuid()) @db.Uuid
+  orgId       String            @db.Uuid
+  org         Org               @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  requesterId String            @db.Uuid
+  channel     String
+  campaignRef String
+  assetName   String
+  assetSha256 String?
+  assetBytes  Int?
+  factsJson   Json // validated by parseFacts; a resubmission's facts ride on its event (D-059)
+  createdAt   DateTime          @default(now()) @db.Timestamptz(6)
+  events      SubmissionEvent[]
+
+  @@index([orgId])
+  @@index([orgId, requesterId])
+}
+
+/// The append-only log (PRD sections 2 and 8). Every event is kept with its one result code, rejected ones too.
+model SubmissionEvent {
+  id               String          @id @default(uuid()) @db.Uuid
+  orgId            String          @db.Uuid
+  org              Org             @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  submissionId     String          @db.Uuid
+  submission       Submission      @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  seq              Int // 1-based position in the submission's log
+  at               DateTime        @db.Timestamptz(6) // from src/core/clock.ts at append time
+  actorId          String?         @db.Uuid // null for the system actor
+  actorRole        String // the desk role the lifecycle saw
+  type             String
+  payload          Json
+  resultCode       String
+  ruleSetVersionId String?         @db.Uuid // check_recorded only: the rule set that judged it (D-059)
+  ruleSetVersion   RuleSetVersion? @relation(fields: [ruleSetVersionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reportSha256     String? // check_recorded only: SHA-256 of the canonical report
+
+  @@unique([submissionId, seq])
+  @@index([orgId])
+}
