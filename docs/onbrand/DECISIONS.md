@@ -105,3 +105,17 @@ for each. No earlier row is edited; no plan, config, fixture or code changes.
 | D-051 | **`PHASE-2-PLAN.md` Decision 2:** rule sets are stored as one immutable row per version holding the six documents. | Shane's choice in chat. | A table per rule family. |
 | D-052 | **`PHASE-2-PLAN.md` Decision 3:** keep everything; no retention window (the audit trail is append-only). | Shane's choice in chat. | A retention window, which needs a deletion path. |
 | D-053 | **`PHASE-2-PLAN.md` Decision 4:** the requester uploads the layout manifest, validated by `parseFacts`. | Shane's choice in chat. | Only a reviewer. |
+
+## Independent review of PRD section 10, and gaps it found (2026-12-08, about 2:16 to 2:21 PM CT)
+
+In chat, Claude re-derived every golden case from PRD sections 2 to 6 and `config/brand/` with a separate scratch
+implementation (not committed), without reading `src/lib/brand/` or `tools/`. Shane said "go" on the fixes below
+(D-055 to D-058). No PRD text, fixture, config or code changes here; these rows outrank the PRD where they differ.
+
+| ID | Decision | Why | Option not taken |
+|---|---|---|---|
+| D-054 | **Review record: 77 cases, 77 agree, 0 differ** with the frozen expected values (status, code, metrics, `worst`, evidence, assist fields, verdicts, lifecycle codes). Three deliberately wrong values planted in a copy of the fixtures were all reported, so the comparison was not vacuous. The PRD's stated arithmetic was rechecked (CP-02 153; CP-05 49433, 37800, 62240, 26064, 52275; offsets 13, 25, 22 and 35, 19). Limit: a third reading of the same PRD text, by a model like the author's; it shows the fixtures follow the rules as written, not that the rules fit a real brand (PRD section 13). | Honesty rule 7: say what the check shows. | Treating agreement as proof of correctness. |
+| D-055 | **Reason length (resolves PRD section 2 vs D-032(d)):** count Unicode code points after a full whitespace trim (`String.prototype.trim`), as D-032 says. The PRD's "characters after trimming ASCII spaces" is superseded. No golden case changes (all fixture reasons are ASCII with no tabs). | The two texts disagreed for tabs and non-ASCII reasons; D-032 already outranks the PRD. | ASCII spaces and UTF-16 units. |
+| D-056 | **COPY-TONE evidence order:** every discouraged-word match first (unit order, then offset), then, when `exclamations > 1`, every `!` (unit order, then offset). | The PRD did not say; no golden case has both. | One list in text order. |
+| D-057 | **COPY-CLAIM evidence order:** unit order, then offset, the same rule as COPY-BANNED. | The PRD did not say for two claims in one unit; no golden case has that. | Claim-table order. |
+| D-058 | **Two small gaps:** TYPE-SIZE with no text runs returns `na`, `NO_TEXT_RUNS`, metrics `{}`; LOGO-ASPECT ties between logos go to the first in input order (the PRD's general worst-candidate rule, section 5). | Unstated in the rule text; no golden case exercises either. | Zero-valued metrics; last-wins ties. |
