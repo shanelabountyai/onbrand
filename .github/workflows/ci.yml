@@ -46,6 +46,18 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      # onbrand Phase 1 (PRD section 10): the pure checks, their golden cases and the Python oracle. Added, none removed.
+      - run: npm run brand:lint
+      - run: npm run fixtures:check
+      - run: npm run brand:eval
+      - run: npm run test:brand
+      - name: Oracle unit tests (Python standard library)
+        run: python3 -I -m unittest discover tools
+      - name: Oracle answers are what the oracle prints
+        run: |
+          python3 -I tools/gen_cases.py --seed 20261208 --count 2000 --out "$RUNNER_TEMP/gen"
+          cmp fixtures/generated/cases.json "$RUNNER_TEMP/gen/cases.json"
+          cmp fixtures/generated/expected.json "$RUNNER_TEMP/gen/expected.json"
       - run: createdb onbrand_test
       - run: npx prisma migrate deploy
       - name: RLS enforce leg — app role, system URL
