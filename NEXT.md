@@ -32,7 +32,11 @@ CI decides the rest; its result is in the section below once the run finishes.
 
 ### CI result
 
-_(filled in after the pull request's checks finish; if this line is still here, they had not)_
+CI on `b0eb63c` (the head of `kickoff`, run 48109451920), read with `gh api .../commits/<sha>/check-runs`:
+`ci (off)` **success**; `modules-removed` **success** (that job runs `foundation:check-modules`, which includes drift
+against the scratch base). So the commands that failed in the cloud session (typecheck, `npm test`, build,
+`check-modules`) passed in CI, where `npm ci` can download the Prisma engine. `ci (off)` includes lint, typecheck,
+migrate, vitest and Playwright against a production build; the log was not read line by line, only the conclusions.
 
 ### Decided (all defaults awaiting Shane; see `DECISIONS.md`)
 
