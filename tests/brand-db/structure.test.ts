@@ -51,6 +51,10 @@ describe('state changes only through the one lifecycle function', () => {
     expect(writers).toEqual(['src/app/brand/store.ts']);
   });
 
+  it('castEvents (golden cases written as given) is used by tests only', () => {
+    expect(src.filter(({ f, text }) => f !== 'src/app/brand/store.ts' && /\bcastEvents\b/.test(text)).map(({ f }) => f)).toEqual([]);
+  });
+
   it('only the store (and the engines) call replay', () => {
     const callers = src.filter(({ f, text }) => !f.startsWith('src/lib/brand/') && /\breplay\(/.test(text)).map(({ f }) => f);
     expect(callers).toEqual(['src/app/brand/store.ts']);

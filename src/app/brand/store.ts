@@ -201,6 +201,26 @@ export async function act(a: Actor, submissionId: string, e: Act): Promise<Outco
   });
 }
 
+export type CastEvent = { actorId: string | null; actorRole: DeskRole; type: string; payload?: unknown };
+
+/**
+ * Phase 2 exit criterion 3: a golden lifecycle case written as given (actor, role, type, payload), event by event
+ * through the same append path, including events no action can express (one before `created`, an unknown type, a
+ * check from a non-system actor). Tests only: no file under src/ imports it (structure test).
+ */
+export async function castEvents(orgId: string, requesterId: string, facts: unknown, events: CastEvent[]): Promise<string> {
+  return withOrg({ orgId }, async (tx) => {
+    const rules = rulesOf((await currentRuleSet(tx, orgId)).docs);
+    const id = crypto.randomUUID();
+    const at = now();
+    const valid = validFacts(facts, id, at, rules);
+    const campaign = obj(valid.campaign);
+    const sub = await tx.submission.create({ data: { id, orgId, requesterId, channel: String(valid.channel), campaignRef: String(campaign.id), assetName: 'golden', factsJson: valid as Prisma.InputJsonValue, createdAt: at } });
+    for (const e of events) await append(tx, sub, { ...e, payload: (e.payload ?? {}) as Prisma.InputJsonValue }, rules);
+    return id;
+  });
+}
+
 // ---- reads
 
 export type Report = { seq: number; ruleSetVersionId: string; storedSha256: string; recomputedSha256: string; outcome: CheckOutcome };
