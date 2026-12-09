@@ -18,7 +18,7 @@ export default async function Rules({ params }: { params: Promise<{ org: string 
       <BrandNav slug={ctx.slug} desk={h.desk} manageMembers={can(ctx.role, 'members.manage')} />
       <p className="muted">Every value is illustrative, for an invented brand. A version never changes once published; a check keeps the version that judged it.</p>
       <h2>Current: version {h.current.version}</h2>
-      <pre>{JSON.stringify(h.current.docs, null, 2)}</pre>
+      <pre tabIndex={0} aria-label={`Rule-set document, version ${h.current.version}`}>{JSON.stringify(h.current.docs, null, 2)}</pre>
       <h2>History</h2>
       <ol>
         {h.versions.map((v) => (
