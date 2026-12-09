@@ -33,7 +33,13 @@ const RUN = Date.now().toString(36);
 const PEOPLE = { req: 'brand-requester@acme.demo.test', rev: 'brand-reviewer@acme.demo.test', leg: 'brand-legal@acme.demo.test' };
 
 test.beforeAll(async () => {
-  execSync('npm run seed:demo:test');
+  // demo.spec.ts seeds the same orgs from another worker; a lost upsert race is a unique-key error, and a second run
+  // finds the rows.
+  try {
+    execSync('npm run seed:demo:test', { stdio: 'pipe' });
+  } catch {
+    execSync('npm run seed:demo:test', { stdio: 'pipe' });
+  }
   await db.query('DELETE FROM "RateLimit"'); // the server sees every local run as one IP
   const org = (await db.query('SELECT id FROM "Org" WHERE slug = $1', ['acme'])).rows[0].id as string;
   const seat = async (email: string, role: string, desk: string) => {
