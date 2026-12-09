@@ -46,6 +46,10 @@ They show the journey in exit criterion 1 works in a production build, that the 
 on the pages visited, and that those pages do not scroll sideways at 390 px. A scan is not an audit. They say nothing
 about whether the rules fit a real brand (PRD section 13).
 
+### CI result
+
+PR #5 (run 48203808214): `ci (off)` **pass** (4m0s), `modules-removed` **pass** (1m19s).
+
 ### Open
 
 - You: review D-073 to D-078 (defaults) and merge the PR when CI is green.
