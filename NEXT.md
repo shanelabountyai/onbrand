@@ -1,5 +1,14 @@
 # NEXT
 
+## ▶ 2026-12-08 (local, Shane present): PRs #1 to #4 merged into `main`; next is **Phase 3** (`docs/onbrand/PHASE-3-PLAN.md`)
+
+Shane approved the merges in this session (covering D-007 for #4's two migrations). Each merge used a merge commit, in
+order #1, #2, #3, #4, with each PR retargeted to `main` first. CI was green on all four (`ci (off)` and `modules-removed`;
+#4 at run 48199042001). `main` is at `481bef1`. Phase 3 (UI and review queue) starts from `main` on branch `phase-3`, on
+Sonnet (Shane's pick). D-068 to D-071 settle its plan decisions.
+
+---
+
 ## ▶ 2026-12-08 (local session, Shane present): Phase 2 built on `phase-2`, draft PR into `decisions-chat-2026-12-08`. Schema and persistence, no UI. **Not deployed.**
 
 A portfolio piece on synthetic data, not live. **The pull request carries two Prisma migrations: Shane merges it (D-007).**
