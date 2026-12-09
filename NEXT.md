@@ -77,8 +77,7 @@ fixed across versions (D-065); input errors refused before any write (D-066); `c
 
 - **You:** read D-059 to D-067, then review and merge the Phase 2 PR (migrations). Its base is
   `decisions-chat-2026-12-08` (PR #3), stacked on `phase-1` (PR #2) and `kickoff` (PR #1); merge those first.
-- **You:** review `docs/onbrand/PHASE-3-PLAN.md` and its four decisions before Phase 3 starts.
-- **You:** port **9300** is still not in the port table in `~/.claude/CLAUDE.md` (next-free there says 6600); add the onbrand row.
+- Done 2026-12-08: the four PHASE-3-PLAN decisions are settled, all option (a), recorded as D-068 to D-071 (`f1fdfd5`). The onbrand row for port 9300 is now in the `~/.claude/CLAUDE.md` port table.
 - **You:** CI runs only the `rls: off` leg unless the repo variable `RLS_ENFORCE` is `1` (`.github/workflows/ci.yml` line 17); set it if you want the enforce leg on every PR. If `inv-40-41-apikeys` flakes again in an enforce run, it is a template test: report it to saas-foundation rather than editing it here.
 
 ---
