@@ -1,5 +1,15 @@
 # NEXT
 
+## ▶ 2026-12-09 (local, Shane present): PR #5 merged into `main` (`83f53f1`); next is **Phase 4** on branch `phase-4`
+
+Shane approved the merge in session (CI green: `ci (off)` and `modules-removed`, run 48203808214; no migration).
+Phase 4's three decisions are settled as the defaults: D-079 (new invented org), D-080 (today = 2026-12-08),
+D-081 (`/demo` sign-in). Phase 4 builds on **Sonnet** (Shane's pick). Start at `docs/onbrand/PHASE-4-PLAN.md` step 4.1;
+its preconditions are local Postgres migrated (`npm run db:migrate:test`) and Playwright browsers installed.
+
+---
+
+
 ## ▶ 2026-12-08 (local, Shane present): Phase 3 built on `phase-3`, draft PR into `main`. UI and review queue. **Not deployed.**
 
 A portfolio piece on synthetic data, not live. No migration in this phase. Phase 4 is planned in
