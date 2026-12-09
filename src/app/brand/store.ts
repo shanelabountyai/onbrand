@@ -237,7 +237,7 @@ export async function castEvents(orgId: string, requesterId: string, facts: unkn
 
 // ---- reads
 
-export type Report = { seq: number; ruleSetVersionId: string; storedSha256: string; recomputedSha256: string; outcome: CheckOutcome };
+export type Report = { seq: number; ruleSetVersionId: string; ruleSetVersion: string; storedSha256: string; recomputedSha256: string; outcome: CheckOutcome };
 
 /** Replays a log and re-runs every accepted check under its own rule-set version, facts and day. */
 async function readBack(tx: Tx, sub: Sub, rows: Row[]) {
@@ -249,9 +249,15 @@ async function readBack(tx: Tx, sub: Sub, rows: Row[]) {
     if (row.type !== 'check_recorded' || codes[i] !== 'ACCEPTED' || !row.ruleSetVersionId || !row.reportSha256) continue;
     const rs = await tx.ruleSetVersion.findFirstOrThrow({ where: { id: row.ruleSetVersionId, orgId: sub.orgId } });
     const o = runCheck(factsBefore(sub, rows, codes, row.seq), rs.docs, row.at);
-    reports.push({ seq: row.seq, ruleSetVersionId: rs.id, storedSha256: row.reportSha256, recomputedSha256: o.ok ? sha256(reportOf(o)) : '', outcome: o });
+    reports.push({ seq: row.seq, ruleSetVersionId: rs.id, ruleSetVersion: rs.version, storedSha256: row.reportSha256, recomputedSha256: o.ok ? sha256(reportOf(o)) : '', outcome: o });
   }
-  return { submission: sub, replay: r, events: rows, reports, report: reports.at(-1) ?? null };
+  // The newest version's upload: version 1's is on the submission, a resubmission's on its event (D-059).
+  let current = { facts: sub.factsJson as unknown, assetName: sub.assetName, assetSha256: sub.assetSha256 };
+  rows.forEach((row, i) => {
+    const p = obj(row.payload);
+    if (row.type === 'resubmitted' && codes[i] === 'ACCEPTED') current = { facts: p.facts, assetName: String(p.asset_name), assetSha256: typeof p.asset_sha256 === 'string' ? p.asset_sha256 : null };
+  });
+  return { submission: sub, replay: r, events: rows, reports, report: reports.at(-1) ?? null, current };
 }
 
 const ACTIONS = ['submitted', 'withdrawn', 'resubmitted', 'approved', 'changes_requested', 'override_approved'] as const;
@@ -327,5 +333,18 @@ export async function listSubmissions(a: Actor) {
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
     return subs.map(({ events, ...s }) => ({ ...s, state: replay(events.map(toEvent), reasonRules(rules)).state }));
+  });
+}
+
+/** The viewer's desk role, for pages that show or hide links. */
+export const myDesk = (a: Actor): Promise<Desk> => withOrg(a, (tx) => deskRole(tx, a));
+
+/** Every member with their effective desk role (the floor applied). Members-managers only, as setDeskRole. */
+export async function deskRoster(a: Actor) {
+  return withOrg(a, async (tx) => {
+    const members = await tx.membership.findMany({ where: { orgId: a.orgId }, select: { userId: true, role: true, user: { select: { email: true } } }, orderBy: { createdAt: 'asc' } });
+    const out = [];
+    for (const m of members) out.push({ userId: m.userId, email: m.user.email, role: m.role, desk: await deskRole(tx, { orgId: a.orgId, userId: m.userId, role: m.role }), allowed: DESK_ROLES.filter((d) => floorAllows(m.role, d)) });
+    return out;
   });
 }
