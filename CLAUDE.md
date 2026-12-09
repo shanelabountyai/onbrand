@@ -122,7 +122,7 @@ From the template (work now): `npm run lint`, `npm run typecheck`, `npm test`, `
 
 Created in Phase 1:
 
-- `npm run test:brand` — `vitest run tests/brand`: engine tests; need no database
+- `npm run test:brand` — `vitest run tests/brand/`: engine tests; need no database (the slash keeps `tests/brand-db/` out)
 - `npm run brand:lint` — fails on a forbidden import or token under `src/lib/brand/`
 - `npm run brand:eval` — runs every golden case, prints one line per case plus totals, exits non-zero on any difference
 - `npm run fixtures:check` — verifies the golden fixtures' checksums and that `fixtures/` has no uncommitted change

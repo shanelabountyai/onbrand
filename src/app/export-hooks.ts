@@ -7,6 +7,13 @@ import type { ExportTable } from '@/core/tenancy/export';
 //   { name: 'Booking', rows: (tx, orgId) => tx.booking.findMany({ where: { orgId }, select: { id: true, startsAt: true } }) },
 export const exportTables: readonly ExportTable[] = [
   ...moduleExportTables,
+  // onbrand (Phase 2). Facts a person entered, member ids and hashes; nothing sealed. Every query is scoped to the
+  // exporting org (and RLS bounds it in enforce mode), so no other org's factsJson can appear. The uploaded bytes do not
+  // exist (D-045): a submission exports its assetSha256 and assetBytes only.
+  { name: 'RuleSetVersion', rows: (tx, orgId) => tx.ruleSetVersion.findMany({ where: { orgId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] }) },
+  { name: 'BrandProfile', rows: (tx, orgId) => tx.brandProfile.findMany({ where: { orgId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] }) },
+  { name: 'Submission', rows: (tx, orgId) => tx.submission.findMany({ where: { orgId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] }) },
+  { name: 'SubmissionEvent', rows: (tx, orgId) => tx.submissionEvent.findMany({ where: { orgId }, orderBy: [{ submissionId: 'asc' }, { seq: 'asc' }] }) },
 ];
 
 // An org-owned table left out on purpose, with the reason. INV-34 fails on any model with an orgId column that is in

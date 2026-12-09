@@ -1,0 +1,278 @@
+import { createHash } from 'node:crypto';
+import { notFound } from 'next/navigation';
+import assistDoc from '../../../config/brand/assist-fixtures.json';
+import brandDoc from '../../../config/brand/brand.json';
+import channelsDoc from '../../../config/brand/channels.json';
+import copyDoc from '../../../config/brand/copy-rules.json';
+import paletteDoc from '../../../config/brand/palette.json';
+import typographyDoc from '../../../config/brand/typography.json';
+import { audit } from '@/core/audit';
+import { can } from '@/core/authz/permissions';
+import { now } from '@/core/clock';
+import { withOrg, type Tx } from '@/core/db/rls';
+import { Refused } from '@/core/errors';
+import type { Prisma, Submission as Sub, SubmissionEvent as Row } from '@/generated/prisma/client';
+import type { Role } from '@/generated/prisma/enums';
+import { FakeModel } from '@/lib/brand/assist';
+import { canonicalJson } from '@/lib/brand/canonical';
+import { checkSubmission, parseFacts, type CheckOutcome } from '@/lib/brand/check';
+import { ConfigError, parseRules, type RuleDocs } from '@/lib/brand/config';
+import { replay, type Code, type DeskRole, type EventIn, type Replay } from '@/lib/brand/lifecycle';
+import type { Rules } from '@/lib/brand/types';
+
+// onbrand's one writer of submission events (Phase 2 plan, step 2.4). Every event is appended with "now" from the
+// clock, its result code decided by replaying the whole log through the pure lifecycle; state, verdict and queue are
+// never stored. A check_recorded event keeps only the SHA-256 of its canonical report, so a read can prove it recomputed
+// the same report under the same rule-set version, facts and day.
+
+export type Actor = { orgId: string; userId: string; role: Role };
+
+/** The rule documents in config/brand/, loaded as an org's first version (D-062). */
+export const CONFIG_DOCS: RuleDocs = { brand: brandDoc, channels: channelsDoc, palette: paletteDoc, typography: typographyDoc, copy: copyDoc, assist: assistDoc };
+
+const DESK_ROLES = ['requester', 'reviewer', 'legal', 'manager'] as const;
+export type Desk = (typeof DESK_ROLES)[number];
+export const isDesk = (v: string): v is Desk => (DESK_ROLES as readonly string[]).includes(v);
+
+// PRD section 9, D-037: the template role is the floor. A desk role the floor does not allow falls back to requester.
+const floorAllows = (role: Role, desk: Desk): boolean =>
+  desk === 'requester' || (desk === 'manager' ? role === 'owner' || role === 'admin' : can(role, 'results.write'));
+
+export async function deskRole(tx: Tx, a: Actor): Promise<Desk> {
+  const p = await tx.brandProfile.findUnique({ where: { orgId_userId: { orgId: a.orgId, userId: a.userId } }, select: { deskRole: true } });
+  const desk = p && isDesk(p.deskRole) ? p.deskRole : 'requester';
+  return floorAllows(a.role, desk) ? desk : 'requester';
+}
+
+/** A member's desk role. Members-managers only; the target must be a member of this org and the floor must allow it. */
+export async function setDeskRole(a: Actor, userId: string, desk: Desk): Promise<void> {
+  await withOrg(a, async (tx) => {
+    const m = await tx.membership.findUnique({ where: { orgId_userId: { orgId: a.orgId, userId } }, select: { role: true } });
+    if (!m) notFound();
+    if (!floorAllows(m.role, desk)) throw new Refused(`A ${m.role} cannot hold the ${desk} desk role.`);
+    await tx.brandProfile.upsert({ where: { orgId_userId: { orgId: a.orgId, userId } }, create: { orgId: a.orgId, userId, deskRole: desk }, update: { deskRole: desk } });
+    await audit(a, 'brand.desk_role.set', { targetType: 'User', targetId: userId, data: { deskRole: desk } }, tx);
+  });
+}
+
+// ---- rule sets (D-051): immutable rows, the newest is current
+
+function rulesOf(docs: unknown): Rules {
+  return parseRules(docs as RuleDocs);
+}
+
+export async function currentRuleSet(tx: Tx, orgId: string) {
+  const newest = () => tx.ruleSetVersion.findFirst({ where: { orgId }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] });
+  const found = await newest();
+  if (found) return found;
+  const docs = CONFIG_DOCS as unknown as Prisma.InputJsonValue;
+  await tx.ruleSetVersion.createMany({ data: [{ orgId, version: rulesOf(CONFIG_DOCS).version, docs, createdAt: now() }], skipDuplicates: true });
+  return (await newest())!;
+}
+
+/** A new rule-set version, validated by parseRules first. Desk managers only. */
+export async function publishRuleSet(a: Actor, docs: unknown): Promise<{ id: string; version: string }> {
+  return withOrg(a, async (tx) => {
+    if ((await deskRole(tx, a)) !== 'manager') throw new Refused('Only a brand manager can publish rules.');
+    let next: Rules;
+    try {
+      next = rulesOf(docs);
+    } catch (e) {
+      if (e instanceof ConfigError) throw new Refused(`The rules are not valid: ${e.message}`);
+      throw e;
+    }
+    const version = next.version;
+    const current = rulesOf((await currentRuleSet(tx, a.orgId)).docs); // the config version stays first in the history
+    // D-065: the lifecycle replays every log under the current reason minimums, so changing them would re-decide old events.
+    if (canonicalJson(next.reasonMinChars) !== canonicalJson(current.reasonMinChars)) throw new Refused('Reason minimums cannot change between rule-set versions.');
+    if (await tx.ruleSetVersion.findUnique({ where: { orgId_version: { orgId: a.orgId, version } } })) throw new Refused(`Version ${version} already exists.`);
+    const row = await tx.ruleSetVersion.create({ data: { orgId: a.orgId, version, docs: docs as Prisma.InputJsonValue, createdById: a.userId, createdAt: now() } });
+    return { id: row.id, version };
+  });
+}
+
+// ---- facts, checks and reports
+
+const utcDay = (d: Date): string => d.toISOString().slice(0, 10); // D-064: the day a check runs, in UTC
+const sha256 = (s: string): string => createHash('sha256').update(s).digest('hex');
+const obj = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+
+/** Upload facts: the requester's manifest, with asset_id and today filled by the store (D-053, D-064). */
+function validFacts(raw: unknown, assetId: string, at: Date, rules: Rules): Record<string, unknown> {
+  if (typeof raw === 'string') {
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      throw new Refused('The layout manifest is not valid JSON.');
+    }
+  }
+  const p = parseFacts({ ...obj(raw), asset_id: assetId, today: utcDay(at) }, rules);
+  if (!p.ok) throw new Refused(`The layout manifest is not valid: ${p.issues.slice(0, 5).join('; ')}`);
+  return p.facts as unknown as Record<string, unknown>;
+}
+
+function runCheck(facts: unknown, docs: unknown, at: Date): CheckOutcome {
+  const rules = rulesOf(docs);
+  return checkSubmission({ ...obj(facts), today: utcDay(at) }, rules, new FakeModel(rules.assist.fixtures));
+}
+
+const reportOf = (o: Extract<CheckOutcome, { ok: true }>) => canonicalJson({ results: o.results, verdict: o.verdict });
+
+/** The facts a check at position `seq` judged: version 1's are on the submission, a resubmission's on its event (D-059). */
+function factsBefore(sub: Sub, rows: Row[], codes: Code[], seq: number): unknown {
+  let facts: unknown = sub.factsJson;
+  rows.forEach((r, i) => {
+    if (r.seq < seq && r.type === 'resubmitted' && codes[i] === 'ACCEPTED') facts = obj(r.payload).facts;
+  });
+  return facts;
+}
+
+// ---- the log
+
+const toEvent = (r: { actorId: string | null; actorRole: string; type: string; payload: unknown }): EventIn => ({ actor: { id: r.actorId ?? 'system', role: r.actorRole }, type: r.type, payload: r.payload });
+const reasonRules = (rules: Rules) => ({ reasonMinChars: rules.reasonMinChars });
+
+/** Loads a submission this actor may see, or notFound() (identical for another org's id, another person's, a missing one). */
+async function visible(tx: Tx, a: Actor, id: string, desk: Desk): Promise<Sub> {
+  const sub = await tx.submission.findFirst({ where: { id, orgId: a.orgId } });
+  if (!sub || (desk === 'requester' && sub.requesterId !== a.userId)) notFound();
+  return sub;
+}
+
+async function append(tx: Tx, sub: Sub, ev: { actorId: string | null; actorRole: DeskRole; type: string; payload: Prisma.InputJsonValue }, rules: Rules, check?: { ruleSetVersionId: string; reportSha256: string }) {
+  const rows = await tx.submissionEvent.findMany({ where: { submissionId: sub.id, orgId: sub.orgId }, orderBy: { seq: 'asc' } });
+  const r = replay([...rows.map(toEvent), toEvent(ev)], reasonRules(rules));
+  const code = r.entries.at(-1)!.code;
+  await tx.submissionEvent.create({ data: { orgId: sub.orgId, submissionId: sub.id, seq: rows.length + 1, at: now(), ...ev, resultCode: code, ...(check ?? {}) } });
+  return { code, replay: r };
+}
+
+/** After an accepted submitted or resubmitted: run the checks under the current rule set and record them as system. */
+async function recordCheck(tx: Tx, sub: Sub, facts: unknown) {
+  const rs = await currentRuleSet(tx, sub.orgId);
+  const at = now();
+  const o = runCheck(facts, rs.docs, at);
+  if (!o.ok) throw new Refused(`These facts no longer fit the current rules (version ${rs.version}): ${o.issues.slice(0, 5).join('; ')}`);
+  const payload = { status: o.verdict.status, legal_failed: o.verdict.legal_failed };
+  return append(tx, sub, { actorId: null, actorRole: 'system', type: 'check_recorded', payload }, rulesOf(rs.docs), { ruleSetVersionId: rs.id, reportSha256: sha256(reportOf(o)) });
+}
+
+export type Outcome = { id: string; code: Code; state: Replay['state']; version: number };
+const outcome = (id: string, r: { code: Code; replay: Replay }): Outcome => ({ id, code: r.code, state: r.replay.state, version: r.replay.version });
+
+/** `facts` is the manifest, as an object or as JSON text. */
+export type Upload = { assetName: string; facts: unknown; assetSha256?: string | null; assetBytes?: number | null };
+
+function checkHash(u: Upload): void {
+  if (u.assetSha256 != null && !/^[0-9a-f]{64}$/.test(u.assetSha256)) throw new Refused('The hash must be 64 lowercase hex characters.');
+}
+
+/** `created`: the submission row with its version-1 facts and its first event, in one transaction. */
+export async function createSubmission(a: Actor, u: Upload): Promise<Outcome> {
+  return withOrg(a, async (tx) => {
+    checkHash(u);
+    const rs = await currentRuleSet(tx, a.orgId);
+    const rules = rulesOf(rs.docs);
+    const id = crypto.randomUUID();
+    const at = now();
+    const facts = validFacts(u.facts, id, at, rules);
+    const campaign = obj(facts.campaign);
+    const sub = await tx.submission.create({
+      data: { id, orgId: a.orgId, requesterId: a.userId, channel: String(facts.channel), campaignRef: String(campaign.id), assetName: u.assetName, assetSha256: u.assetSha256 ?? null, assetBytes: u.assetBytes ?? null, factsJson: facts as Prisma.InputJsonValue, createdAt: at },
+    });
+    return outcome(id, await append(tx, sub, { actorId: a.userId, actorRole: 'requester', type: 'created', payload: { requester_id: a.userId } }, rules));
+  });
+}
+
+export type Act =
+  | { type: 'submitted' | 'withdrawn' | 'approved' }
+  | { type: 'changes_requested' | 'override_approved'; reason: string }
+  | { type: 'resubmitted'; upload: Upload };
+
+const REQUESTER_EVENTS = new Set(['submitted', 'withdrawn', 'resubmitted']);
+
+/**
+ * Every lifecycle event after `created`. Requester events act in the requester desk role; review events in the
+ * actor's desk role (D-063). A rejected event is appended with its code and changes nothing (PRD section 2).
+ */
+export async function act(a: Actor, submissionId: string, e: Act): Promise<Outcome> {
+  return withOrg(a, async (tx) => {
+    const desk = await deskRole(tx, a);
+    const sub = await visible(tx, a, submissionId, desk);
+    await tx.$queryRaw`SELECT 1 FROM "Submission" WHERE "id" = ${sub.id}::uuid FOR UPDATE`; // one appender at a time per log
+    const rules = rulesOf((await currentRuleSet(tx, a.orgId)).docs);
+    let payload: Record<string, unknown> = {};
+    if (e.type === 'changes_requested' || e.type === 'override_approved') payload = { reason: e.reason };
+    if (e.type === 'resubmitted') {
+      const u = e.upload;
+      checkHash(u);
+      payload = { facts: validFacts(u.facts, sub.id, now(), rules), asset_name: u.assetName, asset_sha256: u.assetSha256 ?? null, asset_bytes: u.assetBytes ?? null };
+    }
+    const role: DeskRole = REQUESTER_EVENTS.has(e.type) ? 'requester' : desk;
+    const r = await append(tx, sub, { actorId: a.userId, actorRole: role, type: e.type, payload: payload as Prisma.InputJsonValue }, rules);
+    if (r.code !== 'ACCEPTED' || (e.type !== 'submitted' && e.type !== 'resubmitted')) return outcome(sub.id, r);
+    return outcome(sub.id, await recordCheck(tx, sub, e.type === 'resubmitted' ? payload.facts : sub.factsJson));
+  });
+}
+
+export type CastEvent = { actorId: string | null; actorRole: DeskRole; type: string; payload?: unknown };
+
+/**
+ * Phase 2 exit criterion 3: a golden lifecycle case written as given (actor, role, type, payload), event by event
+ * through the same append path, including events no action can express (one before `created`, an unknown type, a
+ * check from a non-system actor). Tests only: no file under src/ imports it (structure test).
+ */
+export async function castEvents(orgId: string, requesterId: string, facts: unknown, events: CastEvent[]): Promise<string> {
+  return withOrg({ orgId }, async (tx) => {
+    const rules = rulesOf((await currentRuleSet(tx, orgId)).docs);
+    const id = crypto.randomUUID();
+    const at = now();
+    const valid = validFacts(facts, id, at, rules);
+    const campaign = obj(valid.campaign);
+    const sub = await tx.submission.create({ data: { id, orgId, requesterId, channel: String(valid.channel), campaignRef: String(campaign.id), assetName: 'golden', factsJson: valid as Prisma.InputJsonValue, createdAt: at } });
+    for (const e of events) await append(tx, sub, { ...e, payload: (e.payload ?? {}) as Prisma.InputJsonValue }, rules);
+    return id;
+  });
+}
+
+// ---- reads
+
+export type Report = { seq: number; ruleSetVersionId: string; storedSha256: string; recomputedSha256: string; outcome: CheckOutcome };
+
+/** Replays a log and re-runs every accepted check under its own rule-set version, facts and day. */
+async function readBack(tx: Tx, sub: Sub, rows: Row[]) {
+  const rules = rulesOf((await currentRuleSet(tx, sub.orgId)).docs);
+  const r = replay(rows.map(toEvent), reasonRules(rules));
+  const codes = r.entries.map((x) => x.code);
+  const reports: Report[] = [];
+  for (const [i, row] of rows.entries()) {
+    if (row.type !== 'check_recorded' || codes[i] !== 'ACCEPTED' || !row.ruleSetVersionId || !row.reportSha256) continue;
+    const rs = await tx.ruleSetVersion.findFirstOrThrow({ where: { id: row.ruleSetVersionId, orgId: sub.orgId } });
+    const o = runCheck(factsBefore(sub, rows, codes, row.seq), rs.docs, row.at);
+    reports.push({ seq: row.seq, ruleSetVersionId: rs.id, storedSha256: row.reportSha256, recomputedSha256: o.ok ? sha256(reportOf(o)) : '', outcome: o });
+  }
+  return { submission: sub, replay: r, events: rows, reports, report: reports.at(-1) ?? null };
+}
+
+/** One submission, its replayed state and its recomputed reports. notFound() unless the actor may see it. */
+export async function readSubmission(a: Actor, id: string) {
+  return withOrg(a, async (tx) => {
+    const sub = await visible(tx, a, id, await deskRole(tx, a));
+    const rows = await tx.submissionEvent.findMany({ where: { submissionId: sub.id, orgId: a.orgId }, orderBy: { seq: 'asc' } });
+    return readBack(tx, sub, rows);
+  });
+}
+
+/** The submissions this actor may see: a requester their own (acceptance criterion 5), a reviewer, legal or manager all. */
+export async function listSubmissions(a: Actor) {
+  return withOrg(a, async (tx) => {
+    const desk = await deskRole(tx, a);
+    const rules = rulesOf((await currentRuleSet(tx, a.orgId)).docs);
+    const subs = await tx.submission.findMany({
+      where: { orgId: a.orgId, ...(desk === 'requester' ? { requesterId: a.userId } : {}) },
+      include: { events: { orderBy: { seq: 'asc' } } },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+    return subs.map(({ events, ...s }) => ({ ...s, state: replay(events.map(toEvent), reasonRules(rules)).state }));
+  });
+}
