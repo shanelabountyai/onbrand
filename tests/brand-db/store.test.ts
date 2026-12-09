@@ -3,6 +3,7 @@
 // report recomputed under an older rule-set version equal to its stored hash.
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as store from '@/app/brand/store';
+import { advanceClock } from '@/core/clock';
 import { dbSystem as db } from '@/core/db/system';
 import type { Role } from '@/generated/prisma/enums';
 import { resetAuthTables } from '../helpers/auth';
@@ -193,5 +194,65 @@ describe('desk roles (PRD section 9, D-037)', () => {
     const { id } = await store.createSubmission(p.req, upload(WARN));
     await store.act(p.req, id, { type: 'submitted' });
     await notFound(store.act(demoted, id, { type: 'approved' })); // as a requester, another person's submission is invisible
+  });
+});
+
+describe('Phase 3 reads: the queue, the next actions, the rule-set history', () => {
+  it('the queue holds only in_review items, oldest check first, split brand and legal (D-070); requesters are refused', async () => {
+    const at = async (ms: number, facts: unknown, name: string) => {
+      advanceClock(ms);
+      const { id } = await store.createSubmission(p.req, upload(facts, name));
+      await store.act(p.req, id, { type: 'submitted' });
+      return id;
+    };
+    try {
+      await at(2 * 3600_000, WARN, 'late-warn.png');
+      await at(1 * 3600_000, WARN, 'early-warn.png');
+      await at(3 * 3600_000, FAIL_LEGAL, 'legal.png');
+      await at(0, PASS, 'cleared.png');
+      const drafted = await store.createSubmission(p.req, upload(WARN, 'draft.png'));
+      expect(drafted.state).toBe('draft');
+    } finally {
+      advanceClock(0);
+    }
+    const q = await store.readQueue(p.rev);
+    expect(q.brand.map((i) => i.submission.assetName)).toEqual(['early-warn.png', 'late-warn.png']);
+    expect(q.legal.map((i) => [i.submission.assetName, i.verdict.status, i.verdict.legal_failed])).toEqual([['legal.png', 'fail', true]]);
+    expect(q.brand[0]!.results.map((r) => r.rule_id)).toContain('COPY-TONE');
+    await expect(store.readQueue(p.req)).rejects.toThrow('review queue is for');
+    expect((await store.readQueue(p.mgr)).brand).toHaveLength(2);
+  });
+
+  it("each viewer's next actions are exactly the ones the lifecycle would accept", async () => {
+    const { id } = await store.createSubmission(p.req, upload(FAIL_LEGAL));
+    expect((await store.readSubmission(p.req, id)).allowed).toEqual(['submitted', 'withdrawn']);
+    expect((await store.readSubmission(p.leg, id)).allowed).toEqual([]);
+    await store.act(p.req, id, { type: 'submitted' });
+    expect((await store.readSubmission(p.req, id)).allowed).toEqual(['withdrawn']);
+    expect((await store.readSubmission(p.rev, id)).allowed).toEqual(['changes_requested']); // a fail cannot be approved
+    expect((await store.readSubmission(p.mgr, id)).allowed).toEqual(['changes_requested']); // legal_failed: only legal overrides
+    expect((await store.readSubmission(p.leg, id)).allowed).toEqual(['changes_requested', 'override_approved']);
+    await store.act(p.leg, id, { type: 'changes_requested', reason: 'Add the substantiation reference.' });
+    expect((await store.readSubmission(p.req, id)).allowed).toEqual(['withdrawn', 'resubmitted']);
+    // Reading never writes an event.
+    expect(await db.submissionEvent.count({ where: { submissionId: id } })).toBe(4);
+  });
+
+  it('a reviewer working their own submission is offered nothing', async () => {
+    const { id } = await store.createSubmission(p.rev, upload(WARN));
+    await store.act(p.rev, id, { type: 'submitted' });
+    expect((await store.readSubmission(p.rev, id)).allowed).toEqual(['withdrawn']);
+  });
+
+  it('the rule-set history lists the config version first and the newest last as current', async () => {
+    const h0 = await store.ruleSetHistory(p.req);
+    expect(h0.versions.map((v) => v.version)).toEqual([h0.current.version]);
+    const docs = structuredClone(store.CONFIG_DOCS) as { brand: { version: string } };
+    docs.brand.version = 'illustrative-2';
+    await store.publishRuleSet(p.mgr, docs);
+    const h1 = await store.ruleSetHistory(p.req);
+    expect(h1.versions.map((v) => v.version)).toEqual([h0.current.version, 'illustrative-2']);
+    expect(h1.current.version).toBe('illustrative-2');
+    expect(h1.desk).toBe('requester');
   });
 });

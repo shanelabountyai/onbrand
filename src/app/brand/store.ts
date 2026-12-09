@@ -254,12 +254,65 @@ async function readBack(tx: Tx, sub: Sub, rows: Row[]) {
   return { submission: sub, replay: r, events: rows, reports, report: reports.at(-1) ?? null };
 }
 
-/** One submission, its replayed state and its recomputed reports. notFound() unless the actor may see it. */
+const ACTIONS = ['submitted', 'withdrawn', 'resubmitted', 'approved', 'changes_requested', 'override_approved'] as const;
+export type ActionType = (typeof ACTIONS)[number];
+
+/**
+ * The events the lifecycle would accept from this viewer next (PRD section 7): each is tried by replaying the log with
+ * it appended, so the page never restates a lifecycle rule. A reason is assumed long enough; its length is checked on
+ * the real event.
+ */
+function allowedFor(rows: Row[], a: Actor, desk: Desk, rules: Rules): ActionType[] {
+  const log = rows.map(toEvent);
+  const longReason = { reason: 'x'.repeat(10_000) };
+  return ACTIONS.filter((type) => {
+    const role = REQUESTER_EVENTS.has(type) ? 'requester' : desk;
+    const r = replay([...log, { actor: { id: a.userId, role }, type, payload: longReason }], reasonRules(rules));
+    return r.entries.at(-1)!.code === 'ACCEPTED';
+  });
+}
+
+/** One submission, its replayed state, its recomputed reports and the viewer's next actions. notFound() unless visible. */
 export async function readSubmission(a: Actor, id: string) {
   return withOrg(a, async (tx) => {
-    const sub = await visible(tx, a, id, await deskRole(tx, a));
+    const desk = await deskRole(tx, a);
+    const sub = await visible(tx, a, id, desk);
     const rows = await tx.submissionEvent.findMany({ where: { submissionId: sub.id, orgId: a.orgId }, orderBy: { seq: 'asc' } });
-    return readBack(tx, sub, rows);
+    const back = await readBack(tx, sub, rows);
+    return { ...back, desk, allowed: allowedFor(rows, a, desk, rulesOf((await currentRuleSet(tx, a.orgId)).docs)) };
+  });
+}
+
+/**
+ * The review queue (PRD section 7, D-070): every `in_review` submission with its recomputed verdict, oldest
+ * check_recorded first, ties by submission id, split into the brand and legal queues. Reviewers, legal and managers only.
+ */
+export async function readQueue(a: Actor) {
+  return withOrg(a, async (tx) => {
+    if ((await deskRole(tx, a)) === 'requester') throw new Refused('The review queue is for reviewers, legal and brand managers.');
+    const rules = rulesOf((await currentRuleSet(tx, a.orgId)).docs);
+    const subs = await tx.submission.findMany({ where: { orgId: a.orgId }, include: { events: { orderBy: { seq: 'asc' } } } });
+    // ponytail: recomputes every in-review report per read; fine at demo scale, page it if the queue grows past hundreds
+    const items = [];
+    for (const { events, ...sub } of subs) {
+      if (replay(events.map(toEvent), reasonRules(rules)).state !== 'in_review') continue;
+      const back = await readBack(tx, sub, events);
+      const report = back.report;
+      if (!report || !report.outcome.ok) continue;
+      const checkedAt = events.find((e) => e.seq === report.seq)!.at;
+      items.push({ submission: sub, version: back.replay.version, checkedAt, verdict: report.outcome.verdict, results: report.outcome.results });
+    }
+    items.sort((x, y) => x.checkedAt.getTime() - y.checkedAt.getTime() || (x.submission.id < y.submission.id ? -1 : x.submission.id > y.submission.id ? 1 : 0));
+    return { brand: items.filter((i) => i.verdict.queue === 'brand'), legal: items.filter((i) => i.verdict.queue === 'legal') };
+  });
+}
+
+/** Every rule-set version, oldest first; the last is current (D-051). Visible to every member. */
+export async function ruleSetHistory(a: Actor) {
+  return withOrg(a, async (tx) => {
+    await currentRuleSet(tx, a.orgId); // the config version exists before anyone reads the history
+    const rows = await tx.ruleSetVersion.findMany({ where: { orgId: a.orgId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    return { versions: rows, current: rows.at(-1)!, desk: await deskRole(tx, a) };
   });
 }
 
