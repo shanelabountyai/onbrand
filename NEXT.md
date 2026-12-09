@@ -1,5 +1,71 @@
 # NEXT
 
+## ▶ 2026-12-08 (local, Shane present): Phase 3 built on `phase-3`, draft PR into `main`. UI and review queue. **Not deployed.**
+
+A portfolio piece on synthetic data, not live. No migration in this phase. Phase 4 is planned in
+`docs/onbrand/PHASE-4-PLAN.md`; it waits for this merge and for Shane on its three decisions.
+
+### Built (Phase 3)
+
+- `src/app/brand/reasons.ts`: one reason template per engine code (41), words for every state and result code.
+  `tests/brand/reasons.test.ts` reads the code set from the engine sources, so a new code without wording fails.
+- Store reads: `readQueue` (in review, oldest check first, ties by id, brand and legal apart, D-070), `ruleSetHistory`,
+  `myDesk`, `deskRoster`, and each viewer's `allowed` next actions (replayed, D-073). Still nothing derived is stored.
+- Six pages under `src/app/o/[org]/brand/`: list, new, detail (verdict, evidence overlay SVG, results with reasons,
+  only the allowed actions, the full trail with refused events), queue, rules (publish by upload, D-071), people.
+  "Brand desk" link in the org nav (D-078).
+- Uploads: the server hashes the PNG and discards it (D-069, D-074); the PNG shows behind the boxes only in the tab that
+  uploaded it (D-068). Assist results are labelled as a fixed fixture table standing in for a model.
+- `e2e/brand.spec.ts`: the exit journey plus the desk-roles page, axe-core WCAG 2.1 A/AA scan and a 390 px no-sideways-
+  scroll check on every page visited. axe-core 4.13.0 pinned as a devDependency (D-072, Shane's pick).
+
+### Gate output, local, as printed
+
+| Command | Result |
+|---|---|
+| `npm run test:brand` | 7 files, **128 passed** |
+| `npm run brand:eval` | `77 cases, 77 match, 0 differ` |
+| `npm run brand:lint` | `0 problems (14 files under src/lib/brand/)` |
+| `npm run fixtures:check` | `0 problems (9 golden files match MANIFEST.json, fixtures/ committed)` |
+| `npm run foundation:drift` | `clean against v1.7.0 (modules removed: billing)` |
+| `npm run foundation:check-modules` | validate, generate, typecheck, unit tests, build and drift all pass |
+| `npm run lint` | 0 errors, 1 warning (`org-hooks.ts`, as before) |
+| `npm run typecheck` | exit 0 |
+| `npm test` (RLS off) | 53 files, **549 passed, 24 skipped** (573) |
+| `npm run build` | `Compiled successfully` |
+| `npm run test:e2e` | **15 passed** (13 template + 2 brand), twice in a row |
+
+Found by the gate and fixed: two pages failed the template's guard-first invariant (the detail page awaited `params`
+before `requireOrg`; the brand layout lacked its `// public:` marker); the axe scan flagged the rules page's scrollable
+`<pre>` as not keyboard-focusable; the full sweep showed `demo.spec.ts` and `brand.spec.ts` racing on the demo seed
+(D-077). The RLS enforce leg was not rerun this session.
+
+### What the tests do and do not show
+
+They show the journey in exit criterion 1 works in a production build, that the scan reports no WCAG 2.1 A/AA violation
+on the pages visited, and that those pages do not scroll sideways at 390 px. A scan is not an audit. They say nothing
+about whether the rules fit a real brand (PRD section 13).
+
+### CI result
+
+PR #5 (run 48203808214): `ci (off)` **pass** (4m0s), `modules-removed` **pass** (1m19s).
+
+### Open
+
+- You: review D-073 to D-078 (defaults) and merge the PR when CI is green.
+- You: pick Phase 4's three decisions (`PHASE-4-PLAN.md`), or let the defaults stand.
+
+---
+
+## ▶ 2026-12-08 (local, Shane present): PRs #1 to #4 merged into `main`; next is **Phase 3** (`docs/onbrand/PHASE-3-PLAN.md`)
+
+Shane approved the merges in this session (covering D-007 for #4's two migrations). Each merge used a merge commit, in
+order #1, #2, #3, #4, with each PR retargeted to `main` first. CI was green on all four (`ci (off)` and `modules-removed`;
+#4 at run 48199042001). `main` is at `481bef1`. Phase 3 (UI and review queue) starts from `main` on branch `phase-3`, on
+Sonnet (Shane's pick). D-068 to D-071 settle its plan decisions.
+
+---
+
 ## ▶ 2026-12-08 (local session, Shane present): Phase 2 built on `phase-2`, draft PR into `decisions-chat-2026-12-08`. Schema and persistence, no UI. **Not deployed.**
 
 A portfolio piece on synthetic data, not live. **The pull request carries two Prisma migrations: Shane merges it (D-007).**
