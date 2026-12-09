@@ -1,0 +1,23 @@
+{
+  "_note": "Illustrative phrases for the invented brand. English, matched as whole ASCII tokens.",
+  "banned": [
+    { "id": "B-001", "phrase": "guaranteed" },
+    { "id": "B-002", "phrase": "miracle" },
+    { "id": "B-003", "phrase": "risk free" },
+    { "id": "B-004", "phrase": "number one" }
+  ],
+  "claims": [
+    { "id": "C-001", "phrases": ["clinically proven"], "accepted_substantiations": ["SUB-100"] },
+    { "id": "C-002", "phrases": ["sustainably sourced", "responsibly sourced"], "accepted_substantiations": ["SUB-200"] }
+  ],
+  "substantiations": [
+    { "id": "SUB-100", "valid_through": "2027-03-31" },
+    { "id": "SUB-200", "valid_through": "2026-12-31" }
+  ],
+  "disclaimers": [
+    { "id": "D-001", "offer_types": ["price_discount"], "phrase": "terms apply" },
+    { "id": "D-002", "offer_types": ["sweepstakes"], "phrase": "no purchase necessary" },
+    { "id": "D-003", "offer_types": ["sustainability"], "phrase": "see impact report for details" }
+  ],
+  "tone": { "discouraged": ["amazing", "revolutionary", "cheap", "hurry"] }
+}

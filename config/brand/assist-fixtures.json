@@ -1,0 +1,14 @@
+{
+  "_note": "The fake model's fixed responses. Fixture text, not model output. There is no model call anywhere in this repository.",
+  "fixtures": {
+    "fx-vision-ok": { "verdict": "no_concern", "note": "Fixture response: no concern raised." },
+    "fx-vision-concern": { "verdict": "concern", "note": "Fixture response: logo sits over a busy photo region.", "region": { "x": 40, "y": 40, "w": 220, "h": 70 } },
+    "fx-language-ok": { "verdict": "no_concern", "note": "Fixture response: no concern raised." },
+    "fx-language-concern": { "verdict": "concern", "note": "Fixture response: the headline reads pushy for this brand voice." },
+    "fx-bad-verdict": { "verdict": "fail", "note": "Fixture response: an invalid verdict, kept to prove the fallback." }
+  },
+  "fallback_notes": {
+    "vision": "Automated visual review unavailable; a person should look at this asset.",
+    "language": "Automated language review unavailable; a person should read this copy."
+  }
+}

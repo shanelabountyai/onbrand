@@ -1,0 +1,151 @@
+{
+  "family": "assist",
+  "cases": [
+    {
+      "id": "AS-01",
+      "kind": "rule",
+      "rule": "ASSIST-VISION",
+      "facts": {
+        "assist": {
+          "enabled": true,
+          "vision_key": "fx-vision-ok"
+        }
+      },
+      "expected": {
+        "status": "pass",
+        "code": "ASSIST_NO_CONCERN",
+        "metrics": {},
+        "evidence": [],
+        "advisory": true,
+        "source": "fake-model",
+        "note": "Fixture response: no concern raised."
+      }
+    },
+    {
+      "id": "AS-02",
+      "kind": "rule",
+      "rule": "ASSIST-VISION",
+      "facts": {
+        "assist": {
+          "enabled": true,
+          "vision_key": "fx-vision-concern"
+        }
+      },
+      "expected": {
+        "status": "warn",
+        "code": "ASSIST_CONCERN",
+        "metrics": {},
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "assist",
+            "bbox": {
+              "x": 40,
+              "y": 40,
+              "w": 220,
+              "h": 70
+            }
+          }
+        ],
+        "advisory": true,
+        "source": "fake-model",
+        "note": "Fixture response: logo sits over a busy photo region."
+      }
+    },
+    {
+      "id": "AS-03",
+      "kind": "rule",
+      "rule": "ASSIST-VISION",
+      "facts": {
+        "assist": {
+          "enabled": true,
+          "vision_key": "fx-missing"
+        }
+      },
+      "expected": {
+        "status": "warn",
+        "code": "ASSIST_FALLBACK",
+        "metrics": {},
+        "evidence": [],
+        "advisory": true,
+        "source": "template-fallback",
+        "note": "Automated visual review unavailable; a person should look at this asset."
+      }
+    },
+    {
+      "id": "AS-04",
+      "kind": "rule",
+      "rule": "ASSIST-VISION",
+      "facts": {
+        "assist": {
+          "enabled": true,
+          "vision_key": "fx-bad-verdict"
+        }
+      },
+      "expected": {
+        "status": "warn",
+        "code": "ASSIST_INVALID_RESPONSE",
+        "metrics": {},
+        "evidence": [],
+        "advisory": true,
+        "source": "template-fallback",
+        "note": "Automated visual review unavailable; a person should look at this asset."
+      }
+    },
+    {
+      "id": "AS-05",
+      "kind": "rule_multi",
+      "rules": [
+        "ASSIST-VISION",
+        "ASSIST-LANGUAGE"
+      ],
+      "facts": {
+        "assist": {
+          "enabled": false,
+          "vision_key": "fx-vision-ok",
+          "language_key": "fx-language-ok"
+        }
+      },
+      "expected_by_rule": {
+        "ASSIST-VISION": {
+          "status": "na",
+          "code": "ASSIST_OFF",
+          "metrics": {},
+          "evidence": [],
+          "advisory": true,
+          "source": null,
+          "note": null
+        },
+        "ASSIST-LANGUAGE": {
+          "status": "na",
+          "code": "ASSIST_OFF",
+          "metrics": {},
+          "evidence": [],
+          "advisory": true,
+          "source": null,
+          "note": null
+        }
+      }
+    },
+    {
+      "id": "AS-06",
+      "kind": "rule",
+      "rule": "ASSIST-LANGUAGE",
+      "facts": {
+        "assist": {
+          "enabled": true,
+          "language_key": "fx-language-concern"
+        }
+      },
+      "expected": {
+        "status": "warn",
+        "code": "ASSIST_CONCERN",
+        "metrics": {},
+        "evidence": [],
+        "advisory": true,
+        "source": "fake-model",
+        "note": "Fixture response: the headline reads pushy for this brand voice."
+      }
+    }
+  ]
+}

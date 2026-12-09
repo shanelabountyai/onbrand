@@ -1,0 +1,10 @@
+{
+  "_note": "Illustrative palette for the invented brand Brindlewood Goods.",
+  "palette": [
+    { "id": "brindle-green", "rgb": [31, 94, 66] },
+    { "id": "oat", "rgb": [240, 230, 210] },
+    { "id": "ink", "rgb": [20, 24, 28] },
+    { "id": "copper", "rgb": [184, 92, 48] },
+    { "id": "white", "rgb": [255, 255, 255] }
+  ]
+}

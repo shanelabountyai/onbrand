@@ -1,0 +1,285 @@
+{
+  "family": "verdict",
+  "cases": [
+    {
+      "id": "VD-01",
+      "kind": "verdict",
+      "statuses": [
+        {
+          "rule_id": "LOGO-PRESENT",
+          "status": "pass"
+        },
+        {
+          "rule_id": "LOGO-ASPECT",
+          "status": "pass"
+        },
+        {
+          "rule_id": "LOGO-MIN-SIZE",
+          "status": "warn"
+        },
+        {
+          "rule_id": "LOGO-CLEAR-SPACE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COLOR-PALETTE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "TYPE-FONT",
+          "status": "pass"
+        },
+        {
+          "rule_id": "TYPE-SIZE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COPY-DISCLAIMER",
+          "status": "na"
+        },
+        {
+          "rule_id": "COPY-BANNED",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COPY-CLAIM",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COPY-TONE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "ASSIST-VISION",
+          "status": "pass"
+        },
+        {
+          "rule_id": "ASSIST-LANGUAGE",
+          "status": "pass"
+        }
+      ],
+      "expected": {
+        "status": "warn",
+        "counts": {
+          "pass": 11,
+          "warn": 1,
+          "fail": 0,
+          "na": 1
+        },
+        "needs_review": true,
+        "legal_failed": false,
+        "queue": "brand"
+      }
+    },
+    {
+      "id": "VD-02",
+      "kind": "verdict",
+      "statuses": [
+        {
+          "rule_id": "LOGO-PRESENT",
+          "status": "pass"
+        },
+        {
+          "rule_id": "LOGO-ASPECT",
+          "status": "pass"
+        },
+        {
+          "rule_id": "LOGO-MIN-SIZE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "LOGO-CLEAR-SPACE",
+          "status": "fail"
+        },
+        {
+          "rule_id": "COLOR-PALETTE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "TYPE-FONT",
+          "status": "pass"
+        },
+        {
+          "rule_id": "TYPE-SIZE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COPY-DISCLAIMER",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COPY-BANNED",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COPY-CLAIM",
+          "status": "fail"
+        },
+        {
+          "rule_id": "COPY-TONE",
+          "status": "warn"
+        },
+        {
+          "rule_id": "ASSIST-VISION",
+          "status": "pass"
+        },
+        {
+          "rule_id": "ASSIST-LANGUAGE",
+          "status": "pass"
+        }
+      ],
+      "expected": {
+        "status": "fail",
+        "counts": {
+          "pass": 10,
+          "warn": 1,
+          "fail": 2,
+          "na": 0
+        },
+        "needs_review": true,
+        "legal_failed": true,
+        "queue": "legal"
+      }
+    },
+    {
+      "id": "VD-03",
+      "kind": "verdict",
+      "statuses": [
+        {
+          "rule_id": "LOGO-PRESENT",
+          "status": "pass"
+        },
+        {
+          "rule_id": "LOGO-ASPECT",
+          "status": "pass"
+        },
+        {
+          "rule_id": "LOGO-MIN-SIZE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "LOGO-CLEAR-SPACE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COLOR-PALETTE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "TYPE-FONT",
+          "status": "pass"
+        },
+        {
+          "rule_id": "TYPE-SIZE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COPY-DISCLAIMER",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COPY-BANNED",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COPY-CLAIM",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COPY-TONE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "ASSIST-VISION",
+          "status": "na"
+        },
+        {
+          "rule_id": "ASSIST-LANGUAGE",
+          "status": "na"
+        }
+      ],
+      "expected": {
+        "status": "pass",
+        "counts": {
+          "pass": 11,
+          "warn": 0,
+          "fail": 0,
+          "na": 2
+        },
+        "needs_review": false,
+        "legal_failed": false,
+        "queue": null
+      }
+    },
+    {
+      "id": "VD-04",
+      "kind": "verdict",
+      "statuses": [
+        {
+          "rule_id": "LOGO-PRESENT",
+          "status": "pass"
+        },
+        {
+          "rule_id": "LOGO-ASPECT",
+          "status": "pass"
+        },
+        {
+          "rule_id": "LOGO-MIN-SIZE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "LOGO-CLEAR-SPACE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COLOR-PALETTE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "TYPE-FONT",
+          "status": "pass"
+        },
+        {
+          "rule_id": "TYPE-SIZE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COPY-DISCLAIMER",
+          "status": "warn"
+        },
+        {
+          "rule_id": "COPY-BANNED",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COPY-CLAIM",
+          "status": "pass"
+        },
+        {
+          "rule_id": "COPY-TONE",
+          "status": "pass"
+        },
+        {
+          "rule_id": "ASSIST-VISION",
+          "status": "pass"
+        },
+        {
+          "rule_id": "ASSIST-LANGUAGE",
+          "status": "pass"
+        }
+      ],
+      "expected": {
+        "status": "warn",
+        "counts": {
+          "pass": 12,
+          "warn": 1,
+          "fail": 0,
+          "na": 0
+        },
+        "needs_review": true,
+        "legal_failed": false,
+        "queue": "legal"
+      }
+    }
+  ]
+}

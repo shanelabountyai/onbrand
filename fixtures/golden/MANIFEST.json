@@ -1,0 +1,14 @@
+{
+  "_note": "SHA-256 of each golden file's bytes. fixtures:check fails on a difference.",
+  "files": {
+    "assist.json": "992e886441675df3e4dc1f41d7ddcd95afb0516a811b834b4b028c9fcdf4ad5e",
+    "base-facts.json": "b51b3487f493ad651a64351b8ed09563ac7a6fb5feaf8eb88ce4225be2b37479",
+    "color.json": "43c6d9dd3513a315d0ef543fd372e62996a01dd975c6e95217c11c134b393c5a",
+    "copy.json": "8422482d93381b94f2442ec49a66dca7f3e2e8d02cb8196c60a7c90d90837381",
+    "lifecycle.json": "c34f7d56bc2a8dc1250036c3c193029277afe074fdffcbd8151844407141ff76",
+    "logo.json": "b5b23cd5b21a350b23375381949516c3312da63d1b2eee8f6a8f30e9e39a96dd",
+    "submission.json": "5a38c6f23c79c8128ed143d7651ecdd1422dd63a9e5b283a3f6d29785692e3a4",
+    "type.json": "e0d8c86275d4b31150efc94b51eaa9627b70e8c53866f4c792c2bf5aefa3c4b1",
+    "verdict.json": "6734208d43b37662015574fc5c14b56213e04e29dd7d6233bdf8ff8c64c02a69"
+  }
+}

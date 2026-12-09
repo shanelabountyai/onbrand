@@ -15,7 +15,7 @@ approves, requests changes, or overrides with a written reason, and every step l
 
 ## Status
 
-Phase 1 (pure checks and golden fixtures) is on its own branch and pull request; Phases 2 to 4 are not started. The
+Phase 1 (the pure checks, 77 golden cases and a Python oracle) is built on its own branch and pull request; Phases 2 to 4 are not started. The
 product requirements, with 77 worked examples derived by hand, are in [docs/onbrand/PRD.md](docs/onbrand/PRD.md). What
 was decided and why is in [docs/onbrand/DECISIONS.md](docs/onbrand/DECISIONS.md); the phases and their gates are in
 [docs/onbrand/IMPLEMENTATION_PLAN.md](docs/onbrand/IMPLEMENTATION_PLAN.md).

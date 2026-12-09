@@ -1,0 +1,768 @@
+{
+  "family": "logo",
+  "cases": [
+    {
+      "id": "LP-01",
+      "kind": "rule",
+      "rule": "LOGO-PRESENT",
+      "facts": {
+        "logos": []
+      },
+      "expected": {
+        "status": "fail",
+        "code": "LOGO_MISSING",
+        "metrics": {
+          "logos": 0
+        },
+        "evidence": []
+      }
+    },
+    {
+      "id": "LP-02",
+      "kind": "rule",
+      "rule": "LOGO-PRESENT",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 200,
+              "h": 50
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "LOGO_PRESENT",
+        "metrics": {
+          "logos": 1
+        },
+        "evidence": []
+      }
+    },
+    {
+      "id": "LP-03",
+      "kind": "rule",
+      "rule": "LOGO-PRESENT",
+      "facts": {
+        "channel": "email_header",
+        "logos": []
+      },
+      "expected": {
+        "status": "na",
+        "code": "LOGO_NOT_REQUIRED",
+        "metrics": {
+          "logos": 0
+        }
+      }
+    },
+    {
+      "id": "LP-04",
+      "kind": "rule",
+      "rule": "LOGO-MIN-SIZE",
+      "facts": {
+        "logos": []
+      },
+      "expected": {
+        "status": "na",
+        "code": "LOGO_ABSENT",
+        "metrics": {}
+      }
+    },
+    {
+      "id": "LS-01",
+      "kind": "rule",
+      "rule": "LOGO-MIN-SIZE",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 120,
+              "h": 50
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "SIZE_OK",
+        "metrics": {
+          "width": 120,
+          "min": 120,
+          "ratio_bp": 10000
+        },
+        "evidence": []
+      }
+    },
+    {
+      "id": "LS-02",
+      "kind": "rule",
+      "rule": "LOGO-MIN-SIZE",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 110,
+              "h": 50
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "warn",
+        "code": "SIZE_NEAR",
+        "metrics": {
+          "width": 110,
+          "min": 120,
+          "ratio_bp": 9166
+        },
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 110,
+              "h": 50
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "LS-03",
+      "kind": "rule",
+      "rule": "LOGO-MIN-SIZE",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 108,
+              "h": 50
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "warn",
+        "code": "SIZE_NEAR",
+        "metrics": {
+          "width": 108,
+          "min": 120,
+          "ratio_bp": 9000
+        },
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 108,
+              "h": 50
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "LS-04",
+      "kind": "rule",
+      "rule": "LOGO-MIN-SIZE",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 107,
+              "h": 50
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "code": "SIZE_SMALL",
+        "metrics": {
+          "width": 107,
+          "min": 120,
+          "ratio_bp": 8916
+        },
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 107,
+              "h": 50
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "LS-05",
+      "kind": "rule",
+      "rule": "LOGO-MIN-SIZE",
+      "facts": {
+        "channel": "social_post",
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 200,
+              "h": 50
+            }
+          },
+          {
+            "id": "logo-2",
+            "bbox": {
+              "x": 400,
+              "y": 50,
+              "w": 150,
+              "h": 50
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "warn",
+        "code": "SIZE_NEAR",
+        "metrics": {
+          "width": 150,
+          "min": 160,
+          "ratio_bp": 9375
+        },
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "logo-2",
+            "bbox": {
+              "x": 400,
+              "y": 50,
+              "w": 150,
+              "h": 50
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "LA-01",
+      "kind": "rule",
+      "rule": "LOGO-ASPECT",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 200,
+              "h": 50
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "ASPECT_OK",
+        "metrics": {
+          "deviation_bp": 0
+        },
+        "evidence": []
+      }
+    },
+    {
+      "id": "LA-02",
+      "kind": "rule",
+      "rule": "LOGO-ASPECT",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 200,
+              "h": 51
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "ASPECT_OK",
+        "metrics": {
+          "deviation_bp": 196
+        },
+        "evidence": []
+      }
+    },
+    {
+      "id": "LA-03",
+      "kind": "rule",
+      "rule": "LOGO-ASPECT",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 200,
+              "h": 52
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "warn",
+        "code": "ASPECT_WARN",
+        "metrics": {
+          "deviation_bp": 384
+        },
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 200,
+              "h": 52
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "LA-04",
+      "kind": "rule",
+      "rule": "LOGO-ASPECT",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 200,
+              "h": 55
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "code": "ASPECT_FAIL",
+        "metrics": {
+          "deviation_bp": 909
+        },
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 200,
+              "h": 55
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "LA-05",
+      "kind": "rule",
+      "rule": "LOGO-ASPECT",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 210,
+              "h": 50
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "warn",
+        "code": "ASPECT_WARN",
+        "metrics": {
+          "deviation_bp": 500
+        },
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 210,
+              "h": 50
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "LC-01",
+      "kind": "rule",
+      "rule": "LOGO-CLEAR-SPACE",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 200,
+              "h": 50
+            }
+          }
+        ],
+        "elements": [
+          {
+            "id": "t",
+            "bbox": {
+              "x": 300,
+              "y": 40,
+              "w": 300,
+              "h": 60
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "SPACE_OK",
+        "metrics": {
+          "required_px": 25,
+          "worst_gap_px": 50,
+          "ratio_bp": 20000
+        },
+        "worst": "canvas_left",
+        "evidence": []
+      }
+    },
+    {
+      "id": "LC-02",
+      "kind": "rule",
+      "rule": "LOGO-CLEAR-SPACE",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 23,
+              "y": 50,
+              "w": 200,
+              "h": 50
+            }
+          }
+        ],
+        "elements": [
+          {
+            "id": "t",
+            "bbox": {
+              "x": 300,
+              "y": 40,
+              "w": 300,
+              "h": 60
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "warn",
+        "code": "SPACE_NEAR",
+        "metrics": {
+          "required_px": 25,
+          "worst_gap_px": 23,
+          "ratio_bp": 9200
+        },
+        "worst": "canvas_left",
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "logo-1",
+            "bbox": {
+              "x": 23,
+              "y": 50,
+              "w": 200,
+              "h": 50
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "LC-03",
+      "kind": "rule",
+      "rule": "LOGO-CLEAR-SPACE",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 22,
+              "y": 50,
+              "w": 200,
+              "h": 50
+            }
+          }
+        ],
+        "elements": [
+          {
+            "id": "t",
+            "bbox": {
+              "x": 300,
+              "y": 40,
+              "w": 300,
+              "h": 60
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "code": "SPACE_TIGHT",
+        "metrics": {
+          "required_px": 25,
+          "worst_gap_px": 22,
+          "ratio_bp": 8800
+        },
+        "worst": "canvas_left",
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "logo-1",
+            "bbox": {
+              "x": 22,
+              "y": 50,
+              "w": 200,
+              "h": 50
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "LC-04",
+      "kind": "rule",
+      "rule": "LOGO-CLEAR-SPACE",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 200,
+              "h": 50
+            }
+          }
+        ],
+        "elements": [
+          {
+            "id": "e",
+            "bbox": {
+              "x": 260,
+              "y": 60,
+              "w": 100,
+              "h": 30
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "code": "SPACE_TIGHT",
+        "metrics": {
+          "required_px": 25,
+          "worst_gap_px": 10,
+          "ratio_bp": 4000
+        },
+        "worst": "element:e",
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "e",
+            "bbox": {
+              "x": 260,
+              "y": 60,
+              "w": 100,
+              "h": 30
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "LC-05",
+      "kind": "rule",
+      "rule": "LOGO-CLEAR-SPACE",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 200,
+              "h": 50
+            }
+          }
+        ],
+        "elements": [
+          {
+            "id": "e",
+            "bbox": {
+              "x": 200,
+              "y": 60,
+              "w": 100,
+              "h": 30
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "code": "SPACE_TIGHT",
+        "metrics": {
+          "required_px": 25,
+          "worst_gap_px": -40,
+          "ratio_bp": 0
+        },
+        "worst": "element:e",
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "e",
+            "bbox": {
+              "x": 200,
+              "y": 60,
+              "w": 100,
+              "h": 30
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "LC-06",
+      "kind": "rule",
+      "rule": "LOGO-CLEAR-SPACE",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 200,
+              "h": 50
+            }
+          }
+        ],
+        "elements": [
+          {
+            "id": "e",
+            "bbox": {
+              "x": 260,
+              "y": 130,
+              "w": 50,
+              "h": 20
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "SPACE_OK",
+        "metrics": {
+          "required_px": 25,
+          "worst_gap_px": 30,
+          "ratio_bp": 12000
+        },
+        "worst": "element:e",
+        "evidence": []
+      }
+    },
+    {
+      "id": "LC-07",
+      "kind": "rule",
+      "rule": "LOGO-CLEAR-SPACE",
+      "facts": {
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 200,
+              "h": 50
+            }
+          }
+        ],
+        "elements": [
+          {
+            "id": "e",
+            "bbox": {
+              "x": 260,
+              "y": 110,
+              "w": 50,
+              "h": 20
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "code": "SPACE_TIGHT",
+        "metrics": {
+          "required_px": 25,
+          "worst_gap_px": 10,
+          "ratio_bp": 4000
+        },
+        "worst": "element:e",
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "e",
+            "bbox": {
+              "x": 260,
+              "y": 110,
+              "w": 50,
+              "h": 20
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

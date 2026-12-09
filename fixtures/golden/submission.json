@@ -1,0 +1,557 @@
+{
+  "family": "submission",
+  "cases": [
+    {
+      "id": "FS-01",
+      "kind": "submission",
+      "facts": {
+        "asset_id": "fs",
+        "channel": "web_banner",
+        "today": "2026-12-08",
+        "campaign": {
+          "id": "cmp-1",
+          "offer_types": [],
+          "substantiation_ids": []
+        },
+        "canvas": {
+          "w": 1000,
+          "h": 500
+        },
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 200,
+              "h": 50
+            }
+          }
+        ],
+        "elements": [],
+        "text_runs": [
+          {
+            "id": "t-head",
+            "role": "heading",
+            "font": "Brindle Serif",
+            "size_px": 28,
+            "bbox": {
+              "x": 300,
+              "y": 40,
+              "w": 300,
+              "h": 60
+            },
+            "text": "Warm mornings, simply made"
+          },
+          {
+            "id": "t-body",
+            "role": "body",
+            "font": "Brindle Sans",
+            "size_px": 16,
+            "bbox": {
+              "x": 300,
+              "y": 120,
+              "w": 400,
+              "h": 40
+            },
+            "text": "Small-batch mugs for slow starts."
+          },
+          {
+            "id": "t-legal",
+            "role": "legal",
+            "font": "Brindle Sans",
+            "size_px": 11,
+            "bbox": {
+              "x": 50,
+              "y": 450,
+              "w": 400,
+              "h": 30
+            },
+            "text": "Photo is illustrative."
+          }
+        ],
+        "copy_blocks": [],
+        "colors": {
+          "raster": {
+            "w": 100,
+            "h": 100
+          },
+          "entries": [
+            {
+              "rgb": [
+                31,
+                94,
+                66
+              ],
+              "px": 6000,
+              "bbox": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 60
+              }
+            },
+            {
+              "rgb": [
+                240,
+                230,
+                210
+              ],
+              "px": 3000,
+              "bbox": {
+                "x": 0,
+                "y": 60,
+                "w": 100,
+                "h": 30
+              }
+            },
+            {
+              "rgb": [
+                255,
+                255,
+                255
+              ],
+              "px": 1000,
+              "bbox": {
+                "x": 0,
+                "y": 90,
+                "w": 100,
+                "h": 10
+              }
+            }
+          ]
+        },
+        "assist": {
+          "enabled": true,
+          "vision_key": "fx-vision-ok",
+          "language_key": "fx-language-ok"
+        }
+      },
+      "expected": {
+        "results": [
+          {
+            "rule_id": "LOGO-PRESENT",
+            "status": "pass",
+            "code": "LOGO_PRESENT",
+            "metrics": {
+              "logos": 1
+            }
+          },
+          {
+            "rule_id": "LOGO-ASPECT",
+            "status": "pass",
+            "code": "ASPECT_OK",
+            "metrics": {
+              "deviation_bp": 0
+            }
+          },
+          {
+            "rule_id": "LOGO-MIN-SIZE",
+            "status": "pass",
+            "code": "SIZE_OK",
+            "metrics": {
+              "width": 200,
+              "min": 120,
+              "ratio_bp": 16666
+            }
+          },
+          {
+            "rule_id": "LOGO-CLEAR-SPACE",
+            "status": "pass",
+            "code": "SPACE_OK",
+            "metrics": {
+              "required_px": 25,
+              "worst_gap_px": 50,
+              "ratio_bp": 20000
+            },
+            "worst": "canvas_left"
+          },
+          {
+            "rule_id": "COLOR-PALETTE",
+            "status": "pass",
+            "code": "PALETTE_OK",
+            "metrics": {
+              "total_px": 10000,
+              "match_px": 10000,
+              "near_px": 0,
+              "off_px": 0,
+              "noise_px": 0,
+              "off_bp": 0,
+              "near_bp": 0
+            }
+          },
+          {
+            "rule_id": "TYPE-FONT",
+            "status": "pass",
+            "code": "FONT_OK",
+            "metrics": {
+              "runs_checked": 3,
+              "runs_bad": 0
+            }
+          },
+          {
+            "rule_id": "TYPE-SIZE",
+            "status": "pass",
+            "code": "TSIZE_OK",
+            "metrics": {
+              "size_px": 11,
+              "min_px": 10,
+              "ratio_bp": 11000
+            }
+          },
+          {
+            "rule_id": "COPY-DISCLAIMER",
+            "status": "na",
+            "code": "DISCLAIMER_NOT_REQUIRED",
+            "metrics": {
+              "required": 0,
+              "found": 0,
+              "wrong_role": 0,
+              "missing": 0
+            }
+          },
+          {
+            "rule_id": "COPY-BANNED",
+            "status": "pass",
+            "code": "BANNED_NONE",
+            "metrics": {
+              "matches": 0,
+              "distinct_phrases": 0
+            }
+          },
+          {
+            "rule_id": "COPY-CLAIM",
+            "status": "pass",
+            "code": "CLAIM_NONE",
+            "metrics": {
+              "matches": 0,
+              "unsubstantiated": 0,
+              "expired": 0,
+              "substantiated": 0
+            }
+          },
+          {
+            "rule_id": "COPY-TONE",
+            "status": "pass",
+            "code": "TONE_OK",
+            "metrics": {
+              "discouraged": 0,
+              "exclamations": 0
+            }
+          },
+          {
+            "rule_id": "ASSIST-VISION",
+            "status": "pass",
+            "code": "ASSIST_NO_CONCERN",
+            "source": "fake-model"
+          },
+          {
+            "rule_id": "ASSIST-LANGUAGE",
+            "status": "pass",
+            "code": "ASSIST_NO_CONCERN",
+            "source": "fake-model"
+          }
+        ],
+        "verdict": {
+          "status": "pass",
+          "counts": {
+            "pass": 12,
+            "warn": 0,
+            "fail": 0,
+            "na": 1
+          },
+          "needs_review": false,
+          "queue": null,
+          "legal_failed": false
+        }
+      }
+    },
+    {
+      "id": "FS-02",
+      "kind": "submission",
+      "facts": {
+        "asset_id": "fs",
+        "channel": "web_banner",
+        "today": "2026-12-08",
+        "campaign": {
+          "id": "cmp-1",
+          "offer_types": [
+            "price_discount"
+          ],
+          "substantiation_ids": []
+        },
+        "canvas": {
+          "w": 1000,
+          "h": 500
+        },
+        "logos": [
+          {
+            "id": "logo-1",
+            "bbox": {
+              "x": 50,
+              "y": 50,
+              "w": 200,
+              "h": 50
+            }
+          }
+        ],
+        "elements": [],
+        "text_runs": [
+          {
+            "id": "t-head",
+            "role": "heading",
+            "font": "Brindle Serif",
+            "size_px": 28,
+            "bbox": {
+              "x": 300,
+              "y": 40,
+              "w": 300,
+              "h": 60
+            },
+            "text": "Clinically proven, amazing mornings!"
+          },
+          {
+            "id": "t-body",
+            "role": "body",
+            "font": "Brindle Sans",
+            "size_px": 16,
+            "bbox": {
+              "x": 300,
+              "y": 120,
+              "w": 400,
+              "h": 40
+            },
+            "text": "Small-batch mugs for slow starts."
+          },
+          {
+            "id": "t-legal",
+            "role": "legal",
+            "font": "Brindle Sans",
+            "size_px": 11,
+            "bbox": {
+              "x": 50,
+              "y": 450,
+              "w": 400,
+              "h": 30
+            },
+            "text": "Photo is illustrative."
+          }
+        ],
+        "copy_blocks": [],
+        "colors": {
+          "raster": {
+            "w": 100,
+            "h": 100
+          },
+          "entries": [
+            {
+              "rgb": [
+                31,
+                94,
+                66
+              ],
+              "px": 6000,
+              "bbox": {
+                "x": 0,
+                "y": 0,
+                "w": 100,
+                "h": 60
+              }
+            },
+            {
+              "rgb": [
+                240,
+                230,
+                210
+              ],
+              "px": 3000,
+              "bbox": {
+                "x": 0,
+                "y": 60,
+                "w": 100,
+                "h": 30
+              }
+            },
+            {
+              "rgb": [
+                255,
+                255,
+                255
+              ],
+              "px": 1000,
+              "bbox": {
+                "x": 0,
+                "y": 90,
+                "w": 100,
+                "h": 10
+              }
+            }
+          ]
+        },
+        "assist": {
+          "enabled": true,
+          "vision_key": "fx-vision-ok",
+          "language_key": "fx-language-ok"
+        }
+      },
+      "expected": {
+        "results": [
+          {
+            "rule_id": "LOGO-PRESENT",
+            "status": "pass",
+            "code": "LOGO_PRESENT",
+            "metrics": {
+              "logos": 1
+            }
+          },
+          {
+            "rule_id": "LOGO-ASPECT",
+            "status": "pass",
+            "code": "ASPECT_OK",
+            "metrics": {
+              "deviation_bp": 0
+            }
+          },
+          {
+            "rule_id": "LOGO-MIN-SIZE",
+            "status": "pass",
+            "code": "SIZE_OK",
+            "metrics": {
+              "width": 200,
+              "min": 120,
+              "ratio_bp": 16666
+            }
+          },
+          {
+            "rule_id": "LOGO-CLEAR-SPACE",
+            "status": "pass",
+            "code": "SPACE_OK",
+            "metrics": {
+              "required_px": 25,
+              "worst_gap_px": 50,
+              "ratio_bp": 20000
+            },
+            "worst": "canvas_left"
+          },
+          {
+            "rule_id": "COLOR-PALETTE",
+            "status": "pass",
+            "code": "PALETTE_OK",
+            "metrics": {
+              "total_px": 10000,
+              "match_px": 10000,
+              "near_px": 0,
+              "off_px": 0,
+              "noise_px": 0,
+              "off_bp": 0,
+              "near_bp": 0
+            }
+          },
+          {
+            "rule_id": "TYPE-FONT",
+            "status": "pass",
+            "code": "FONT_OK",
+            "metrics": {
+              "runs_checked": 3,
+              "runs_bad": 0
+            }
+          },
+          {
+            "rule_id": "TYPE-SIZE",
+            "status": "pass",
+            "code": "TSIZE_OK",
+            "metrics": {
+              "size_px": 11,
+              "min_px": 10,
+              "ratio_bp": 11000
+            }
+          },
+          {
+            "rule_id": "COPY-DISCLAIMER",
+            "status": "fail",
+            "code": "DISCLAIMER_MISSING",
+            "metrics": {
+              "required": 1,
+              "found": 0,
+              "wrong_role": 0,
+              "missing": 1
+            }
+          },
+          {
+            "rule_id": "COPY-BANNED",
+            "status": "pass",
+            "code": "BANNED_NONE",
+            "metrics": {
+              "matches": 0,
+              "distinct_phrases": 0
+            }
+          },
+          {
+            "rule_id": "COPY-CLAIM",
+            "status": "fail",
+            "code": "CLAIM_UNSUBSTANTIATED",
+            "metrics": {
+              "matches": 1,
+              "unsubstantiated": 1,
+              "expired": 0,
+              "substantiated": 0
+            },
+            "evidence": [
+              {
+                "kind": "text",
+                "ref": "C-001",
+                "unit": "t-head",
+                "start": 0,
+                "end": 17,
+                "matched": "clinically proven"
+              }
+            ]
+          },
+          {
+            "rule_id": "COPY-TONE",
+            "status": "warn",
+            "code": "TONE_WORDS",
+            "metrics": {
+              "discouraged": 1,
+              "exclamations": 1
+            },
+            "evidence": [
+              {
+                "kind": "text",
+                "ref": "TONE-WORD",
+                "unit": "t-head",
+                "start": 19,
+                "end": 26,
+                "matched": "amazing"
+              }
+            ]
+          },
+          {
+            "rule_id": "ASSIST-VISION",
+            "status": "pass",
+            "code": "ASSIST_NO_CONCERN",
+            "source": "fake-model"
+          },
+          {
+            "rule_id": "ASSIST-LANGUAGE",
+            "status": "pass",
+            "code": "ASSIST_NO_CONCERN",
+            "source": "fake-model"
+          }
+        ],
+        "verdict": {
+          "status": "fail",
+          "counts": {
+            "pass": 10,
+            "warn": 1,
+            "fail": 2,
+            "na": 0
+          },
+          "needs_review": true,
+          "queue": "legal",
+          "legal_failed": true
+        }
+      }
+    }
+  ]
+}

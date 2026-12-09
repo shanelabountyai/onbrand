@@ -1,0 +1,440 @@
+{
+  "family": "type",
+  "cases": [
+    {
+      "id": "TF-01",
+      "kind": "rule",
+      "rule": "TYPE-FONT",
+      "facts": {
+        "text_runs": [
+          {
+            "id": "h1",
+            "role": "heading",
+            "font": "Brindle Serif",
+            "size_px": 24,
+            "bbox": {
+              "x": 300,
+              "y": 40,
+              "w": 300,
+              "h": 60
+            },
+            "text": "Sample"
+          },
+          {
+            "id": "b1",
+            "role": "body",
+            "font": "  brindle   SANS ",
+            "size_px": 14,
+            "bbox": {
+              "x": 300,
+              "y": 120,
+              "w": 400,
+              "h": 40
+            },
+            "text": "Sample"
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "FONT_OK",
+        "metrics": {
+          "runs_checked": 2,
+          "runs_bad": 0
+        },
+        "evidence": []
+      }
+    },
+    {
+      "id": "TF-02",
+      "kind": "rule",
+      "rule": "TYPE-FONT",
+      "facts": {
+        "text_runs": [
+          {
+            "id": "h1",
+            "role": "heading",
+            "font": "Brindle Serif",
+            "size_px": 24,
+            "bbox": {
+              "x": 300,
+              "y": 40,
+              "w": 300,
+              "h": 60
+            },
+            "text": "Sample"
+          },
+          {
+            "id": "b1",
+            "role": "body",
+            "font": "Helvetica",
+            "size_px": 14,
+            "bbox": {
+              "x": 300,
+              "y": 120,
+              "w": 400,
+              "h": 40
+            },
+            "text": "Sample"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "code": "FONT_DISALLOWED",
+        "metrics": {
+          "runs_checked": 2,
+          "runs_bad": 1
+        },
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "b1",
+            "bbox": {
+              "x": 300,
+              "y": 120,
+              "w": 400,
+              "h": 40
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "TF-03",
+      "kind": "rule",
+      "rule": "TYPE-FONT",
+      "facts": {
+        "text_runs": [
+          {
+            "id": "h1",
+            "role": "heading",
+            "font": "Brindle Mono",
+            "size_px": 24,
+            "bbox": {
+              "x": 300,
+              "y": 40,
+              "w": 300,
+              "h": 60
+            },
+            "text": "Sample"
+          },
+          {
+            "id": "l1",
+            "role": "legal",
+            "font": "Brindle Mono",
+            "size_px": 10,
+            "bbox": {
+              "x": 50,
+              "y": 450,
+              "w": 400,
+              "h": 30
+            },
+            "text": "Sample"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "code": "FONT_DISALLOWED",
+        "metrics": {
+          "runs_checked": 2,
+          "runs_bad": 1
+        },
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "h1",
+            "bbox": {
+              "x": 300,
+              "y": 40,
+              "w": 300,
+              "h": 60
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "TF-04",
+      "kind": "rule",
+      "rule": "TYPE-FONT",
+      "facts": {
+        "text_runs": []
+      },
+      "expected": {
+        "status": "na",
+        "code": "NO_TEXT_RUNS",
+        "metrics": {
+          "runs_checked": 0,
+          "runs_bad": 0
+        }
+      }
+    },
+    {
+      "id": "TS-01",
+      "kind": "rule",
+      "rule": "TYPE-SIZE",
+      "facts": {
+        "text_runs": [
+          {
+            "id": "h1",
+            "role": "heading",
+            "font": "Brindle Serif",
+            "size_px": 24,
+            "bbox": {
+              "x": 300,
+              "y": 40,
+              "w": 300,
+              "h": 60
+            },
+            "text": "Sample"
+          },
+          {
+            "id": "b1",
+            "role": "body",
+            "font": "Brindle Sans",
+            "size_px": 14,
+            "bbox": {
+              "x": 300,
+              "y": 120,
+              "w": 400,
+              "h": 40
+            },
+            "text": "Sample"
+          },
+          {
+            "id": "l1",
+            "role": "legal",
+            "font": "Brindle Sans",
+            "size_px": 10,
+            "bbox": {
+              "x": 50,
+              "y": 450,
+              "w": 400,
+              "h": 30
+            },
+            "text": "Sample"
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "code": "TSIZE_OK",
+        "metrics": {
+          "size_px": 24,
+          "min_px": 24,
+          "ratio_bp": 10000
+        },
+        "evidence": []
+      }
+    },
+    {
+      "id": "TS-02",
+      "kind": "rule",
+      "rule": "TYPE-SIZE",
+      "facts": {
+        "text_runs": [
+          {
+            "id": "h1",
+            "role": "heading",
+            "font": "Brindle Serif",
+            "size_px": 24,
+            "bbox": {
+              "x": 300,
+              "y": 40,
+              "w": 300,
+              "h": 60
+            },
+            "text": "Sample"
+          },
+          {
+            "id": "b1",
+            "role": "body",
+            "font": "Brindle Sans",
+            "size_px": 13,
+            "bbox": {
+              "x": 300,
+              "y": 120,
+              "w": 400,
+              "h": 40
+            },
+            "text": "Sample"
+          },
+          {
+            "id": "l1",
+            "role": "legal",
+            "font": "Brindle Sans",
+            "size_px": 10,
+            "bbox": {
+              "x": 50,
+              "y": 450,
+              "w": 400,
+              "h": 30
+            },
+            "text": "Sample"
+          }
+        ]
+      },
+      "expected": {
+        "status": "warn",
+        "code": "TSIZE_NEAR",
+        "metrics": {
+          "size_px": 13,
+          "min_px": 14,
+          "ratio_bp": 9285
+        },
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "b1",
+            "bbox": {
+              "x": 300,
+              "y": 120,
+              "w": 400,
+              "h": 40
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "TS-03",
+      "kind": "rule",
+      "rule": "TYPE-SIZE",
+      "facts": {
+        "text_runs": [
+          {
+            "id": "h1",
+            "role": "heading",
+            "font": "Brindle Serif",
+            "size_px": 24,
+            "bbox": {
+              "x": 300,
+              "y": 40,
+              "w": 300,
+              "h": 60
+            },
+            "text": "Sample"
+          },
+          {
+            "id": "b1",
+            "role": "body",
+            "font": "Brindle Sans",
+            "size_px": 13,
+            "bbox": {
+              "x": 300,
+              "y": 120,
+              "w": 400,
+              "h": 40
+            },
+            "text": "Sample"
+          },
+          {
+            "id": "l1",
+            "role": "legal",
+            "font": "Brindle Sans",
+            "size_px": 9,
+            "bbox": {
+              "x": 50,
+              "y": 450,
+              "w": 400,
+              "h": 30
+            },
+            "text": "Sample"
+          }
+        ]
+      },
+      "expected": {
+        "status": "warn",
+        "code": "TSIZE_NEAR",
+        "metrics": {
+          "size_px": 9,
+          "min_px": 10,
+          "ratio_bp": 9000
+        },
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "l1",
+            "bbox": {
+              "x": 50,
+              "y": 450,
+              "w": 400,
+              "h": 30
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "TS-04",
+      "kind": "rule",
+      "rule": "TYPE-SIZE",
+      "facts": {
+        "text_runs": [
+          {
+            "id": "h1",
+            "role": "heading",
+            "font": "Brindle Serif",
+            "size_px": 24,
+            "bbox": {
+              "x": 300,
+              "y": 40,
+              "w": 300,
+              "h": 60
+            },
+            "text": "Sample"
+          },
+          {
+            "id": "b1",
+            "role": "body",
+            "font": "Brindle Sans",
+            "size_px": 14,
+            "bbox": {
+              "x": 300,
+              "y": 120,
+              "w": 400,
+              "h": 40
+            },
+            "text": "Sample"
+          },
+          {
+            "id": "l1",
+            "role": "legal",
+            "font": "Brindle Sans",
+            "size_px": 8,
+            "bbox": {
+              "x": 50,
+              "y": 450,
+              "w": 400,
+              "h": 30
+            },
+            "text": "Sample"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "code": "TSIZE_SMALL",
+        "metrics": {
+          "size_px": 8,
+          "min_px": 10,
+          "ratio_bp": 8000
+        },
+        "evidence": [
+          {
+            "kind": "bbox",
+            "ref": "l1",
+            "bbox": {
+              "x": 50,
+              "y": 450,
+              "w": 400,
+              "h": 30
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

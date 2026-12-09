@@ -1,0 +1,44 @@
+{
+  "_note": "Facts every rule case starts from; a case's `facts` replaces whole top-level keys.",
+  "asset_id": "golden",
+  "channel": "web_banner",
+  "today": "2026-12-08",
+  "campaign": {
+    "id": "cmp-1",
+    "offer_types": [],
+    "substantiation_ids": []
+  },
+  "canvas": {
+    "w": 1000,
+    "h": 500
+  },
+  "logos": [],
+  "elements": [],
+  "text_runs": [],
+  "copy_blocks": [],
+  "colors": {
+    "raster": {
+      "w": 100,
+      "h": 100
+    },
+    "entries": [
+      {
+        "rgb": [
+          31,
+          94,
+          66
+        ],
+        "px": 10000,
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        }
+      }
+    ]
+  },
+  "assist": {
+    "enabled": false
+  }
+}
