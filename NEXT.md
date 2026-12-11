@@ -1,5 +1,19 @@
 # NEXT
 
+## ▶ 2026-12-11 (local, Shane present): PR #6 merged into `main` (`0420bfe`); next is **closure** on branch `closeout`
+
+Shane approved the merge in session (CI green, run 48792446772; no migration), which also accepts D-082 and D-083 as they
+stand. All four phases are built. Closure items, none started:
+
+1. Exec brief, `onbrand in Brief`, via the `exec-brief` skill; match the sibling briefs; scope honesty near the top.
+2. LinkedIn drafts into the Lab Intelligence Ledger, tagged to onbrand and a pillar; mine `CLOSEOUT.md` and the "found
+   by the gate" notes in this file first.
+3. Cost review: list what can bill (expected: nothing; not deployed, no cron, no model key, no Neon project) and record
+   keep / slow / off in `DECISIONS.md`.
+4. `docs/DEMO.md` exists (Phase 4). Record every artifact URL in `docs/RELEASE_NOTES.md` or here.
+
+---
+
 ## ▶ 2026-12-11 (local, Shane present): Phase 4 built on `phase-4`, draft PR into `main`. Demo seed, e2e, docs. **Not deployed.**
 
 A portfolio piece on synthetic data, not live. No migration in this phase.
