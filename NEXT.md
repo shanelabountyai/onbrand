@@ -1,5 +1,61 @@
 # NEXT
 
+## ▶ 2026-12-11 (local, Shane present): Phase 4 built on `phase-4`, draft PR into `main`. Demo seed, e2e, docs. **Not deployed.**
+
+A portfolio piece on synthetic data, not live. No migration in this phase.
+
+### Built (Phase 4)
+
+- `npm run seed:brand` / `seed:brand:test` (`scripts/brand/seed.ts`): Brindlewood Goods at `/o/brindlewood`, four people on
+  `brindlewood.example.com` (manager, requester, reviewer, legal), nine submissions through the store with the clock
+  pinned to 2026-12-08. Seven resting states; `submitted` only in trails (D-082). Shape and the `cross-org.ts` entry: D-083.
+- `tests/brand-db/seed.test.ts`: a second run adds no row to any table, every resting state and both queues, every report
+  hash recomputes, a cloud URL is refused.
+- `e2e/brand.spec.ts` seeds with `seed:brand:test`; the SQL desk seats in Acme are gone (D-077 replaced). A third test walks
+  the seeded demo path.
+- `docs/DEMO.md` (every command run once against the dev database), README rewritten (scope block unchanged),
+  `docs/onbrand/CLOSEOUT.md`.
+
+### Gate output, local, as printed
+
+| Command | Result |
+|---|---|
+| `npm run test:brand` | 7 files, **128 passed** |
+| `npm run brand:eval` | `77 cases, 77 match, 0 differ` |
+| `npm run brand:lint` | `0 problems (14 files under src/lib/brand/)` |
+| `npm run fixtures:check` | `0 problems (9 golden files match MANIFEST.json, fixtures/ committed)` |
+| `python3 -I -m unittest discover tools` | 8 tests, OK |
+| `npm run foundation:drift` | first exit 1 (`M src/core/db/cross-org.ts`); after marking the clone entry `// app`: `clean against v1.7.0 (modules removed: billing)` |
+| `npm run typecheck` | first exit 2 (`seed.ts: 's.state' is possibly 'null'`, also failed the e2e build); then exit 0 |
+| `npm run lint` | 0 errors, 1 warning (`org-hooks.ts`, as before) |
+| `npm test` (RLS off) | 54 files, **553 passed, 24 skipped** (577) |
+| `npm run test:e2e -- e2e/brand.spec.ts` | first run 2 passed, 1 failed (a test locator matched two badges); after `.first()`: **3 passed** |
+| `npm run seed:brand` (dev DB), twice | `9 new submissions, 9 in all`, then `0 new submissions, 9 in all` |
+
+Not run here: the full e2e sweep and the RLS enforce leg. CI decides.
+
+### CI result
+
+PR #6 (run 48792446772): `ci (off)` **pass** (3m12s), `modules-removed` **pass** (1m1s).
+
+### Open
+
+- You: review D-082 and D-083 (defaults) and merge the PR when CI is green.
+- You: closure items, not started: the exec brief (`onbrand in Brief`), LinkedIn drafts into the Ledger, the cost review
+  (likely nothing to bill: not deployed, no cron, no model key). `/clear`, then `go` picks them up.
+
+---
+
+## ▶ 2026-12-09 (local, Shane present): PR #5 merged into `main` (`83f53f1`); next is **Phase 4** on branch `phase-4`
+
+Shane approved the merge in session (CI green: `ci (off)` and `modules-removed`, run 48203808214; no migration).
+Phase 4's three decisions are settled as the defaults: D-079 (new invented org), D-080 (today = 2026-12-08),
+D-081 (`/demo` sign-in). Phase 4 builds on **Sonnet** (Shane's pick). Start at `docs/onbrand/PHASE-4-PLAN.md` step 4.1;
+its preconditions are local Postgres migrated (`npm run db:migrate:test`) and Playwright browsers installed.
+
+---
+
+
 ## ▶ 2026-12-08 (local, Shane present): Phase 3 built on `phase-3`, draft PR into `main`. UI and review queue. **Not deployed.**
 
 A portfolio piece on synthetic data, not live. No migration in this phase. Phase 4 is planned in

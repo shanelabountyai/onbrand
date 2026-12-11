@@ -9,7 +9,7 @@ import pg from 'pg';
 // reviewer requests changes, the requester resubmits and a clean result is cleared; a legal failure offers the override
 // only to legal, and a short reason is refused and recorded. Every page visited gets an automated accessibility scan
 // (axe-core, WCAG 2.1 A and AA rules: a scan, not an audit) and a 390 px width check.
-// Seeds: the template's demo orgs (as demo.spec.ts does), plus three demo-flagged desk users in Acme Studio.
+// Seeds: `seed:brand` (D-079): Brindlewood Goods, its four desk people, and nine submissions resting in every state.
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL_SYSTEM ?? process.env.DATABASE_URL, max: 1 });
 test.afterAll(() => db.end());
 
@@ -30,30 +30,12 @@ const WARN = facts('FS-01', (f) => {
 const LEGAL_FAIL = facts('FS-02'); // assist on: the fake model's fixture answers
 
 const RUN = Date.now().toString(36);
-const PEOPLE = { req: 'brand-requester@acme.demo.test', rev: 'brand-reviewer@acme.demo.test', leg: 'brand-legal@acme.demo.test' };
+const ORG = '/o/brindlewood/brand';
+const PEOPLE = { req: 'requester@brindlewood.example.com', rev: 'reviewer@brindlewood.example.com', leg: 'legal@brindlewood.example.com', mgr: 'manager@brindlewood.example.com' };
 
 test.beforeAll(async () => {
-  // demo.spec.ts seeds the same orgs from another worker; a lost upsert race is a unique-key error, and a second run
-  // finds the rows.
-  try {
-    execSync('npm run seed:demo:test', { stdio: 'pipe' });
-  } catch {
-    execSync('npm run seed:demo:test', { stdio: 'pipe' });
-  }
+  execSync('npm run seed:brand:test', { stdio: 'pipe' }); // idempotent: a second run adds nothing
   await db.query('DELETE FROM "RateLimit"'); // the server sees every local run as one IP
-  const org = (await db.query('SELECT id FROM "Org" WHERE slug = $1', ['acme'])).rows[0].id as string;
-  const seat = async (email: string, role: string, desk: string) => {
-    const { rows } = await db.query(
-      `INSERT INTO "User" (id, email, name, "isDemo", "updatedAt") VALUES (gen_random_uuid(), $1, $1, true, now())
-       ON CONFLICT (email) DO UPDATE SET "isDemo" = true RETURNING id`, [email]);
-    await db.query(`INSERT INTO "Membership" ("orgId", "userId", role, "updatedAt") VALUES ($1, $2, $3, now()) ON CONFLICT ("orgId", "userId") DO UPDATE SET role = $3`, [org, rows[0].id, role]);
-    await db.query(
-      `INSERT INTO "BrandProfile" (id, "orgId", "userId", "deskRole", "updatedAt") VALUES (gen_random_uuid(), $1, $2, $3, now())
-       ON CONFLICT ("orgId", "userId") DO UPDATE SET "deskRole" = $3`, [org, rows[0].id, desk]);
-  };
-  await seat(PEOPLE.req, 'member', 'requester');
-  await seat(PEOPLE.rev, 'scorekeeper', 'reviewer');
-  await seat(PEOPLE.leg, 'scorekeeper', 'legal');
 });
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -81,7 +63,7 @@ async function signIn(page: Page, email: string) {
 const notice = (page: Page) => page.getByRole('status').filter({ hasText: /Accepted|Refused/ });
 
 async function create(page: Page, name: string, manifest: string, png?: string) {
-  await page.goto('/o/acme/brand/new');
+  await page.goto(`${ORG}/new`);
   await scan(page);
   await page.getByLabel('Asset name').fill(name);
   await page.getByLabel(/Layout manifest/).fill(manifest);
@@ -119,17 +101,17 @@ test('flagged, changes requested, resubmitted, cleared; a legal failure overridd
   await expect(page.getByText('Routed to the legal queue.')).toBeVisible();
   await expect(page.getByText(/fixed fixture table standing in for a model/).first()).toBeVisible(); // criterion 3
   const legalUrl = page.url();
-  await page.goto('/o/acme/brand');
+  await page.goto(ORG);
   await expect(page.getByRole('link', { name: warnName })).toBeVisible();
   await scan(page);
-  await page.goto('/o/acme/brand/rules');
+  await page.goto(`${ORG}/rules`);
   await expect(page.getByRole('heading', { name: /^Current: version/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Publish version' })).toHaveCount(0);
   await scan(page);
 
   // Reviewer: the queue holds both, apart; changes requested on the warning.
   await signIn(page, PEOPLE.rev);
-  await page.goto('/o/acme/brand/queue');
+  await page.goto(`${ORG}/queue`);
   await expect(page.locator('section', { has: page.getByRole('heading', { name: /^Brand queue/ }) }).getByRole('link', { name: warnName })).toBeVisible();
   await expect(page.locator('section', { has: page.getByRole('heading', { name: /^Legal queue/ }) }).getByRole('link', { name: legalName })).toBeVisible();
   await scan(page);
@@ -166,11 +148,29 @@ test('flagged, changes requested, resubmitted, cleared; a legal failure overridd
 });
 
 test('desk roles page: the owner sees each member with only the desk roles their workspace role allows', async ({ page }) => {
-  await signIn(page, 'owner@acme.demo.test');
-  await page.goto('/o/acme/brand/people');
+  await signIn(page, PEOPLE.mgr);
+  await page.goto(`${ORG}/people`);
   await expect(page.getByRole('heading', { name: 'Desk roles' })).toBeVisible();
   const reqRow = page.getByRole('combobox', { name: `Desk role for ${PEOPLE.req}` });
   await expect(reqRow.locator('option')).toHaveText(['Requester']); // a member can only request
   await expect(page.getByRole('combobox', { name: `Desk role for ${PEOPLE.leg}` })).toHaveValue('legal');
+  await scan(page);
+});
+
+test('the seeded demo: both queues, a refused event in a trail, and the manager-only publish', async ({ page }) => {
+  await signIn(page, PEOPLE.rev);
+  await page.goto(`${ORG}/queue`);
+  await expect(page.locator('section', { has: page.getByRole('heading', { name: /^Brand queue/ }) }).getByRole('link', { name: 'Candle banner', exact: true })).toBeVisible();
+  await expect(page.locator('section', { has: page.getByRole('heading', { name: /^Legal queue/ }) }).getByRole('link', { name: 'Kettle claims banner, v2' })).toBeVisible();
+  await page.goto(ORG);
+  await page.getByRole('link', { name: 'Kettle claims banner, v1' }).click();
+  await expect(page.getByText('Approved by override', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('list').filter({ hasText: 'override approved' }).getByText('Refused: reason too short')).toBeVisible();
+  await expect(page.getByText(/matches the stored report hash/).first()).toBeVisible();
+  await scan(page);
+
+  await signIn(page, PEOPLE.mgr);
+  await page.goto(`${ORG}/rules`);
+  await expect(page.getByRole('button', { name: 'Publish version' })).toBeVisible();
   await scan(page);
 });

@@ -15,10 +15,18 @@ approves, requests changes, or overrides with a written reason, and every step l
 
 ## Status
 
-Phase 1 (the pure checks, 77 golden cases and a Python oracle) and Phase 2 (schema, append-only event log, store and server actions; no UI) are built, each on its own branch and pull request; Phases 3 and 4 are not started. The
-product requirements, with 77 worked examples derived by hand, are in [docs/onbrand/PRD.md](docs/onbrand/PRD.md). What
-was decided and why is in [docs/onbrand/DECISIONS.md](docs/onbrand/DECISIONS.md); the phases and their gates are in
-[docs/onbrand/IMPLEMENTATION_PLAN.md](docs/onbrand/IMPLEMENTATION_PLAN.md).
+All four phases are built: the pure checks with 77 golden cases and a Python oracle (Phase 1), the schema, append-only
+event log and store (Phase 2), the pages and review queue (Phase 3), and a seeded demo with its end-to-end tests
+(Phase 4). What was built, how it was checked and what was not: [docs/onbrand/CLOSEOUT.md](docs/onbrand/CLOSEOUT.md).
+The requirements, with the 77 worked examples derived by hand, are in [docs/onbrand/PRD.md](docs/onbrand/PRD.md); what
+was decided and why is in [docs/onbrand/DECISIONS.md](docs/onbrand/DECISIONS.md).
+
+## Try it
+
+Node 22 and a local Postgres 17: `npm ci`, `npm run db:setup`, `npm run seed:demo`, `npm run seed:brand`, `npm run dev`,
+then `http://localhost:9300/demo` with `DEMO_MODE=1` in `.env.local`. Sign in as the requester, reviewer, legal reviewer
+or brand manager of Brindlewood Goods. The click-through, the accounts and the caveats are in
+[docs/DEMO.md](docs/DEMO.md).
 
 ## How it is meant to work
 
@@ -37,21 +45,22 @@ was decided and why is in [docs/onbrand/DECISIONS.md](docs/onbrand/DECISIONS.md)
 
 | Command | What it does |
 |---|---|
-| `npm test` | vitest against the local test database: unit, integration and invariants |
-| `npm run test:brand` | the engine tests; no database needed (Phase 1) |
-| `npm run brand:eval` / `brand:lint` / `fixtures:check` | golden cases, engine purity, fixture checksums (Phase 1) |
-| `npm test` (includes `tests/brand-db/`) | Phase 2: the store against a migrated local database, structure tests, migration equals schema |
-| `npm run test:e2e` | Playwright against a production build |
+| `npm run brand:eval` | runs every golden case and prints one line each; `77 cases, 77 match, 0 differ` on 2026-12-11 |
+| `npm run test:brand` | the engine tests; no database needed |
+| `npm run brand:lint` / `fixtures:check` | engine purity (imports, floats, clocks) and the fixture checksums |
+| `npm test` | vitest against the local test database: engine, store, seed, structure and the template's invariants |
+| `npm run test:e2e` | Playwright against a production build, with an accessibility scan and a 390 px check on each brand page |
+| `npm run seed:brand` | the demo org and its nine submissions; a second run adds nothing; refuses a cloud database |
 | `npm run lint` / `typecheck` | ESLint and `tsc` |
-| `npm run foundation:drift` | fails if a template-owned file was edited without an entry in `FOUNDATION_PATCHES.md` |
-
-Local setup needs Node 22 and a local Postgres 17: `npm ci`, `npm run db:setup`, `npm run seed:demo`, `npm run dev`
-(port **9300**, `http://localhost:9300/demo`).
+| `npm run foundation:drift` | fails if a template-owned file was edited without an excuse |
+| `python3 -I -m unittest discover tools` | the stdlib Python oracle's own tests |
 
 ## Where things are
 
-`src/lib/brand/` pure checks · `config/brand/` illustrative rule data · `fixtures/`, `tests/`, `tools/` checks and the
-Python oracle · `docs/onbrand/` PRD, decisions and plans.
+`src/lib/brand/` pure checks · `config/brand/` illustrative rule data · `src/app/brand/` the store (the one event
+writer) and reason wording · `src/app/o/[org]/brand/` the pages · `scripts/brand/` eval, lint, fixture check and the
+demo seed · `fixtures/`, `tests/`, `e2e/`, `tools/` checks and the Python oracle · `docs/onbrand/` PRD, decisions and
+plans · `docs/DEMO.md` the demo script.
 
 Built on a tree copy of saas-foundation v1.7.0 (Next.js 16, Prisma 7, PostgreSQL 17), which supplies sign-in, orgs and
 roles, the audit log and the security invariants. The template's own README, spec and changelog are kept in the tree
