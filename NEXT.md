@@ -34,6 +34,10 @@ A portfolio piece on synthetic data, not live. No migration in this phase.
 
 Not run here: the full e2e sweep and the RLS enforce leg. CI decides.
 
+### CI result
+
+PR #6 (run 48792446772): `ci (off)` **pass** (3m12s), `modules-removed` **pass** (1m1s).
+
 ### Open
 
 - You: review D-082 and D-083 (defaults) and merge the PR when CI is green.
