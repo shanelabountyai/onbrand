@@ -1,6 +1,27 @@
 # NEXT
 
-## ▶ 2026-12-11 (local, Shane present): PR #6 merged into `main` (`0420bfe`); next is **closure** on branch `closeout`
+## ▶ 2026-12-11 (local, Shane present): **closure done** on branch `closeout`; onbrand is closed
+
+All four closure items exist; URLs and the re-run gate are in `docs/RELEASE_NOTES.md`.
+
+- **Exec brief:** *onbrand in Brief*, https://claude.ai/artifact/L4u1YNbTRGwGXSKChPFHrJ, matching *intake-sla in Brief*.
+  Screenshots taken from a production build on `seed:brand:test` data.
+- **LinkedIn drafts:** Ledger posts 199 (AI) and 200 (MarTech), queued last after a Scale post. Shane picked angles A + B.
+- **Cost review:** D-084, 0 billable resources (no Vercel project, no Neon project, no model or mail key, CI on
+  push/PR only).
+- **Demo script:** `docs/DEMO.md` (Phase 4). No live verification: not deployed.
+- **Gate (re-run):** `test:brand` 128 passed; `brand:eval` 77/77; `brand:lint` and `fixtures:check` 0 problems.
+
+### Open
+
+- You: the brief and the Ledger posts are private until you share them; the brief links the public repo only.
+- You: review and merge the `closeout` pull request (docs only, no migration).
+- You: optional, add onbrand's row to the build log artifact (https://claude.ai/artifact/28KeGV3xfBwcBuoMEQjFMj).
+
+---
+
+## ▶ 2026-12-11 (local, Shane present): PR #6 merged into `main` (`0420bfe`); closure items listed (now done, above)
+
 
 Shane approved the merge in session (CI green, run 48792446772; no migration), which also accepts D-082 and D-083 as they
 stand. All four phases are built. Closure items, none started:
