@@ -1,5 +1,14 @@
 # NEXT
 
+## ▶ 2026-12-12 (local, Shane present): **onbrand is closed**; closeout PR #7 merged (`5172449`)
+
+- Build log row added: onbrand, rank 31, shipped, with repo, PRD, write-up (`CLOSEOUT.md`), demo and brief links
+  (https://claude.ai/artifact/28KeGV3xfBwcBuoMEQjFMj, version 62).
+- `AGENTS.md` committed: `next dev` writes it, so committing it keeps the tree clean.
+- Nothing open. The brief and the Ledger posts stay private until you share them.
+
+---
+
 ## ▶ 2026-12-11 (local, Shane present): **closure done** on branch `closeout`; onbrand is closed
 
 All four closure items exist; URLs and the re-run gate are in `docs/RELEASE_NOTES.md`.
