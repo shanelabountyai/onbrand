@@ -1,5 +1,76 @@
 # NEXT
 
+## ▶ 2026-12-15 (scheduled cloud run, nobody watching): **five-lens review of `main` at `0475741`, and fixes** on branch `review/five-lens-2026-12-15`, one draft PR
+
+onbrand stays closed and **not deployed**. This is a review run on synthetic data. Report: `docs/reviews/five-lens-2026-12-15.md`. Decisions:
+D-086 to D-100 (D-085 is open PR #9's, untouched).
+
+**This PR adds a migration** (`20261215000000_brand_no_truncate`), so the nightly loop must not merge it.
+
+### Verdict and counts
+
+`main` is sound for a closed portfolio piece, with two broken records. The append-only log could be emptied by TRUNCATE,
+and a published rule set could drop the legal-override rule. A third defect: a check across UTC midnight showed a false
+hash mismatch.
+
+After merging duplicates: **4 MUST-FIX, 15 SHOULD-FIX, 12 NICE**.
+
+| Fixed | Items |
+|---|---|
+| 3 MUST-FIX | TRUNCATE guard (D-086); legal rules frozen across versions (D-087); one clock read per check (D-088) |
+| 15 SHOULD-FIX, 2 of them in part | queue keeps unverifiable items (D-089); malformed id is `notFound()` (D-090); own channel keys only (D-091); colour px within its box (D-092, in part); real dates (D-093); consistent rule sets (D-094); forms keep input after a refusal and state reason minimums (D-095); example manifest (D-096); desk roles page for non-managers (D-097); seed never takes over a real account (D-098); five doc fixes; the Ledger wording (corrected below, in part) |
+
+Left for you (options in the report, D-100):
+
+- the real typeface name in golden TF-02 (the fourth MUST-FIX);
+- refusing duplicate colour entries (one generated oracle case has one);
+- desk role after leaving;
+- clear space at 0;
+- composite org foreign keys and an index;
+- the Ledger's sharing;
+- dark scheme, overlay legibility, unbounded reads, template issues, Prisma CLI advisories.
+
+### Corrections to the records below (history left as written)
+
+- **2026-12-12 entry, "shipped":** read it as "closed, not deployed".
+- **"The Ledger posts stay private":** the Ledger artifact read as shared by link on 2026-12-15, and `docs/RELEASE_NOTES.md` links it. The brief read as private.
+
+### Gate output, as printed
+
+Sandbox only, nothing committed:
+
+- **Prisma client:** `npm ci` exits 1 because `binaries.prisma.sh` returns HTTP 403. `node_modules` is installed. The client was generated with `PRISMA_SCHEMA_ENGINE_BINARY` pointed at a stub.
+- **Database:** Postgres 16 (not 17). Migrations were applied in order with `psql -1`, plus a `_prisma_migrations` stand-in table.
+- **Env:** a local `.env.test` with the CI values.
+
+| Command | `main` (`0475741`) | Branch |
+|---|---|---|
+| `npm ci` | exit 1 (`prisma generate`, 403) | same |
+| `npm run lint` | exit 0, 1 warning (`org-hooks.ts`) | exit 0, same 1 warning |
+| `npm run typecheck` | exit 0 | exit 0 |
+| `npm run brand:lint` | `0 problems (14 files under src/lib/brand/)` | same |
+| `npm run brand:eval` | `77 cases, 77 match, 0 differ` | same |
+| `npm run fixtures:check` | `0 problems (9 golden files match MANIFEST.json, fixtures/ committed)` | same |
+| `npm run test:brand` | 7 files, 128 passed | 8 files, **136 passed** |
+| `python3 -I -m unittest discover tools` | 8 tests, OK | same |
+| `npm test` | 54 files: 552 passed, 1 failed, 24 skipped | 56 files: **567 passed**, 1 failed, 24 skipped |
+| `npm run build` | exit 1 (no env file: `Invalid environment`) | not re-run |
+| `npm run build:test` | exit 0 | exit 0 |
+| `npm run foundation:drift` | `clean against v1.7.0 (modules removed: billing)` | same |
+| `npx dotenv -e .env.test -- npx playwright test` | not run on `main` | **17 passed** (16 before + 1 new) |
+
+- **The one `npm test` failure** is `tests/brand-db/structure.test.ts > the migrated database matches prisma/schema`. It runs `prisma migrate diff`, which needs the schema engine (403), so it fails the same way on `main`. CI is its gate.
+- **The first branch e2e run** had 1 failure: the new form announced a lifecycle refusal as an alert where the existing test reads a status. The form was changed, not the test.
+- **Not run here:** `foundation:check-modules`, and the RLS enforce leg (CI runs it only with `RLS_ENFORCE=1`).
+
+### Open
+
+- You: review the draft PR and merge it by hand (it touches a migration).
+- You: decide items A to F in the report (`docs/reviews/five-lens-2026-12-15.md`, "Decisions for Shane"). Each has a recommendation.
+- You: whether the Ledger artifact stays shared by link (decision F).
+
+---
+
 ## ▶ 2026-12-12 (local, Shane present): **onbrand is closed**; closeout PR #7 merged (`5172449`)
 
 - Build log row added: onbrand, rank 31, shipped, with repo, PRD, write-up (`CLOSEOUT.md`), demo and brief links
