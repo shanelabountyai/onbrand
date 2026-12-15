@@ -37,7 +37,8 @@ export function parseFacts(raw: unknown, rules: Rules): { ok: true; facts: Facts
   if (!parsed.success) return { ok: false, code: 'INPUT_INVALID', issues: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`) };
   const f = parsed.data;
   const issues: string[] = [];
-  if (!(f.channel in rules.channels)) issues.push(`channel: unknown channel "${f.channel}"`);
+  // D-091: own keys only, so an inherited Object.prototype name is not a channel.
+  if (!Object.hasOwn(rules.channels, f.channel)) issues.push(`channel: unknown channel "${f.channel}"`);
   const seen = new Set<string>();
   const ids = [...f.logos.map((l) => l.id), ...f.elements.map((e) => e.id), ...f.text_runs.map((t) => t.id), ...f.copy_blocks.map((c) => c.id)];
   for (const id of ids) {
@@ -50,6 +51,7 @@ export function parseFacts(raw: unknown, rules: Rules): { ok: true; facts: Facts
   for (const e of f.colors.entries) {
     total += e.px;
     if (!inside(e.bbox, f.colors.raster.w, f.colors.raster.h)) issues.push('colors: an entry bbox is outside the raster');
+    if (e.px > e.bbox.w * e.bbox.h) issues.push('colors: an entry has more pixels than its bbox holds'); // D-092
   }
   if (total !== f.colors.raster.w * f.colors.raster.h) issues.push(`colors: px sum ${total} is not the raster area ${f.colors.raster.w * f.colors.raster.h}`);
   return issues.length > 0 ? { ok: false, code: 'INPUT_INVALID', issues } : { ok: true, facts: f };

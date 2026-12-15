@@ -63,6 +63,11 @@ export function parseRules(docs: RuleDocs): Rules {
   const assist = wrap('assist', Assist, docs.assist);
 
   if (Object.keys(channels.channels).length === 0) throw new ConfigError('channels: none defined');
+  // D-094: bands and distances in order, and every accepted substantiation defined. Values themselves are not checked.
+  if (brand.bands.aspect_pass_bp > brand.bands.aspect_warn_bp) throw new ConfigError('brand: bands.aspect_pass_bp is larger than bands.aspect_warn_bp');
+  if (brand.colour.match_distance > brand.colour.near_distance) throw new ConfigError('brand: colour.match_distance is larger than colour.near_distance');
+  const defined = new Set(copy.substantiations.map((s) => s.id));
+  for (const c of copy.claims) for (const id of c.accepted_substantiations) if (!defined.has(id)) throw new ConfigError(`copy: claim ${c.id} accepts undefined substantiation "${id}"`);
   unique('palette', palette.palette.map((p) => p.id));
   unique('banned', copy.banned.map((b) => b.id));
   unique('claims', copy.claims.map((c) => c.id));

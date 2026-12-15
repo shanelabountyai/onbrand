@@ -19,7 +19,19 @@ export function isIsoDate(s: string): boolean {
     const c = s.charCodeAt(i);
     if (c < 48 || c > 57) return false;
   }
-  return true;
+  // D-093: a real calendar day (proleptic Gregorian), so "2026-99-99" is not a date that compares as one.
+  const num = (from: number, to: number): number => {
+    let n = 0;
+    for (let i = from; i < to; i += 1) n = n * 10 + (s.charCodeAt(i) - 48);
+    return n;
+  };
+  const y = num(0, 4);
+  const m = num(5, 7);
+  const d = num(8, 10);
+  if (m < 1 || m > 12 || d < 1) return false;
+  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]!;
+  return d <= days;
 }
 
 const Id = z.string().min(1);
