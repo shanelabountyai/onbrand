@@ -84,6 +84,9 @@ const seedPeople = () =>
     for (const [key, p] of Object.entries(PEOPLE) as [Who, (typeof PEOPLE)[Who]][]) {
       const mfa = p.role === 'owner'; // owners and admins are TOTP-enrolled, as the guard requires
       const data = { isDemo: true, name: p.name, ...(mfa && { totpSecretSealed: sealSecret(DEMO_TOTP_SECRET, 'totp'), totpEnrolledAt: now(), totpLastStep: null }) };
+      // D-098: never turn an existing real account into a demo one (the template's /demo lock relies on isDemo).
+      const existing = await sys.user.findUnique({ where: { email: p.email }, select: { isDemo: true } });
+      if (existing && !existing.isDemo) throw new Error(`Refusing to change ${p.email}: it exists and is not a demo account.`);
       const user = await sys.user.upsert({ where: { email: p.email }, create: { email: p.email, ...data }, update: data });
       await sys.membership.upsert({ where: { orgId_userId: { orgId: org.id, userId: user.id } }, create: { orgId: org.id, userId: user.id, role: p.role }, update: { role: p.role } });
       await sys.brandProfile.upsert({ where: { orgId_userId: { orgId: org.id, userId: user.id } }, create: { orgId: org.id, userId: user.id, deskRole: p.desk }, update: { deskRole: p.desk } });
