@@ -1,0 +1,124 @@
+{
+  "_note": "Illustrative example manifest for the invented brand Brindlewood Goods, offered on the New submission page. Every value is invented. It is the facts of golden case FS-01 without asset_id and today, which the store fills. Not a recommendation.",
+  "manifest": {
+    "channel": "web_banner",
+    "campaign": {
+      "id": "cmp-1",
+      "offer_types": [],
+      "substantiation_ids": []
+    },
+    "canvas": {
+      "w": 1000,
+      "h": 500
+    },
+    "logos": [
+      {
+        "id": "logo-1",
+        "bbox": {
+          "x": 50,
+          "y": 50,
+          "w": 200,
+          "h": 50
+        }
+      }
+    ],
+    "elements": [],
+    "text_runs": [
+      {
+        "id": "t-head",
+        "role": "heading",
+        "font": "Brindle Serif",
+        "size_px": 28,
+        "bbox": {
+          "x": 300,
+          "y": 40,
+          "w": 300,
+          "h": 60
+        },
+        "text": "Warm mornings, simply made"
+      },
+      {
+        "id": "t-body",
+        "role": "body",
+        "font": "Brindle Sans",
+        "size_px": 16,
+        "bbox": {
+          "x": 300,
+          "y": 120,
+          "w": 400,
+          "h": 40
+        },
+        "text": "Small-batch mugs for slow starts."
+      },
+      {
+        "id": "t-legal",
+        "role": "legal",
+        "font": "Brindle Sans",
+        "size_px": 11,
+        "bbox": {
+          "x": 50,
+          "y": 450,
+          "w": 400,
+          "h": 30
+        },
+        "text": "Photo is illustrative."
+      }
+    ],
+    "copy_blocks": [],
+    "colors": {
+      "raster": {
+        "w": 100,
+        "h": 100
+      },
+      "entries": [
+        {
+          "rgb": [
+            31,
+            94,
+            66
+          ],
+          "px": 6000,
+          "bbox": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 60
+          }
+        },
+        {
+          "rgb": [
+            240,
+            230,
+            210
+          ],
+          "px": 3000,
+          "bbox": {
+            "x": 0,
+            "y": 60,
+            "w": 100,
+            "h": 30
+          }
+        },
+        {
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "px": 1000,
+          "bbox": {
+            "x": 0,
+            "y": 90,
+            "w": 100,
+            "h": 10
+          }
+        }
+      ]
+    },
+    "assist": {
+      "enabled": true,
+      "vision_key": "fx-vision-ok",
+      "language_key": "fx-language-ok"
+    }
+  }
+}

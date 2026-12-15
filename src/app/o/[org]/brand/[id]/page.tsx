@@ -1,6 +1,7 @@
 import { requireOrg } from '@/core/authz/guards';
 import { can } from '@/core/authz/permissions';
 import { ActionForm } from '@/core/ui/action-form';
+import { BrandForm } from '../brand-form';
 import { CODE_WORDS, STATUS_WORDS, reasonFor } from '@/app/brand/reasons';
 import * as store from '@/app/brand/store';
 import type { Evidence, Facts, RuleResult } from '@/lib/brand/types';
@@ -44,7 +45,7 @@ function payloadReason(p: unknown): string | null {
 export default async function SubmissionPage({ params }: { params: Promise<{ org: string; id: string }> }) {
   const ctx = await requireOrg((await params).org);
   const back = await store.readSubmission({ orgId: ctx.orgId, userId: ctx.userId, role: ctx.role }, (await params).id);
-  const { submission: sub, replay, events, report, current, allowed, desk } = back;
+  const { submission: sub, replay, events, report, current, allowed, desk, reasonMinChars } = back;
   const bind = <A extends unknown[], R>(fn: (slug: string, ...a: A) => R) => fn.bind(null, ctx.slug);
   const facts = current.facts as Facts;
   const outcome = report?.outcome;
@@ -88,28 +89,28 @@ export default async function SubmissionPage({ params }: { params: Promise<{ org
       {allowed.includes('submitted') && <ActionForm action={bind(submitSubmission)}>{hidden}<button type="submit">Submit for checks</button></ActionForm>}
       {allowed.includes('approved') && <ActionForm action={bind(approveSubmission)}>{hidden}<button type="submit">Approve with warnings</button></ActionForm>}
       {allowed.includes('changes_requested') && (
-        <ActionForm action={bind(requestChanges)}>
+        <BrandForm action={bind(requestChanges)} label="Request changes">
           {hidden}
-          <label>Changes needed (a reason is required) <textarea name="reason" rows={3} maxLength={4000} /></label>
+          <label>Changes needed (a reason of at least {reasonMinChars.changes_requested} characters) <textarea name="reason" rows={3} maxLength={4000} /></label>
           <button type="submit">Request changes</button>
-        </ActionForm>
+        </BrandForm>
       )}
       {allowed.includes('override_approved') && (
-        <ActionForm action={bind(overrideSubmission)}>
+        <BrandForm action={bind(overrideSubmission)} label="Approve by override">
           {hidden}
-          <label>Why the failure is acceptable (a written reason is required) <textarea name="reason" rows={3} maxLength={4000} /></label>
+          <label>Why the failure is acceptable (a written reason of at least {reasonMinChars.override_approved} characters) <textarea name="reason" rows={3} maxLength={4000} /></label>
           <button type="submit">Approve by override</button>
-        </ActionForm>
+        </BrandForm>
       )}
       {allowed.includes('resubmitted') && (
-        <ActionForm action={bind(resubmitSubmission)}>
+        <BrandForm action={bind(resubmitSubmission)} label="Resubmit">
           {hidden}
           <h3>Resubmit as version {replay.version + 1}</h3>
           <label>Asset name <input name="assetName" required maxLength={200} defaultValue={current.assetName} /></label>
           <label>Layout manifest (JSON) <textarea name="facts" rows={14} spellCheck={false} defaultValue={manifest} /></label>
           <PngField />
           <button type="submit">Resubmit</button>
-        </ActionForm>
+        </BrandForm>
       )}
       {allowed.includes('withdrawn') && <ActionForm action={bind(withdrawSubmission)}>{hidden}<button type="submit">Withdraw</button></ActionForm>}
 
