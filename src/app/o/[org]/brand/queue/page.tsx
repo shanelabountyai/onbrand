@@ -20,6 +20,7 @@ function Queue({ title, items, slug, me }: { title: string; items: Item[]; slug:
               <Link href={`/o/${slug}/brand/${i.submission.id}`}>{i.submission.assetName}</Link> <Status status={i.verdict.status} />{' '}
               <span className="muted">version {i.version} · {i.submission.channel} · campaign {i.submission.campaignRef} · checked {when(i.checkedAt)}</span>
               {i.submission.requesterId === me && <> · <em>yours: you cannot review it</em></>}
+              {!i.hashMatches && <> · <span className="badge fail">Recomputed report does not match its stored hash</span></>}
               <ul>
                 {i.results.filter((r) => r.status === 'fail' || r.status === 'warn').map((r) => (
                   <li key={r.rule_id}>{r.rule_id} <Status status={r.status} /> {reasonFor(r)}</li>
@@ -47,6 +48,20 @@ export default async function ReviewQueue({ params }: { params: Promise<{ org: s
       {nav}
       <Queue title="Legal queue" items={q.legal} slug={ctx.slug} me={ctx.userId} />
       <Queue title="Brand queue" items={q.brand} slug={ctx.slug} me={ctx.userId} />
+      {q.unverified.length > 0 && (
+        <section>
+          <h2>Cannot be recomputed ({q.unverified.length})</h2>
+          <p>These are in review, but their stored facts no longer pass the checks&apos; input rules, so no verdict can be shown. Open each to see why.</p>
+          <ol>
+            {q.unverified.map((u) => (
+              <li key={u.submission.id}>
+                <Link href={`/o/${ctx.slug}/brand/${u.submission.id}`}>{u.submission.assetName}</Link>{' '}
+                <span className="muted">version {u.version} · checked {when(u.checkedAt)} · {u.issues.slice(0, 2).join('; ')}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
     </main>
   );
 }
