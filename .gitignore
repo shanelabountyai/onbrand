@@ -16,3 +16,8 @@ next-env.d.ts
 .DS_Store
 spikes/**/generated/
 __pycache__/
+
+# Portfolio-wide records copied from the template; kept outside the repo (D-085)
+/audit/
+/CLONES.md
+/docs/audits/
