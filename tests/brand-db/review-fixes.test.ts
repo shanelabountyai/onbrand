@@ -71,7 +71,7 @@ describe('D-086: TRUNCATE cannot empty the append-only brand tables', () => {
 });
 
 describe('D-087: the legal rules cannot change between rule-set versions', () => {
-  it('refuses a version whose legal_rules differ, so a manager cannot route a legal failure to himself', async () => {
+  it('refuses a version whose legal_rules differ, so a manager cannot route a legal failure to themselves', async () => {
     const docs = structuredClone(store.CONFIG_DOCS) as { brand: { version: string; legal_rules: string[] } };
     docs.brand.version = 'illustrative-legal-typo';
     docs.brand.legal_rules = ['COPY-BANND'];
@@ -86,7 +86,10 @@ describe('D-087: the legal rules cannot change between rule-set versions', () =>
 
 describe('D-088: a check and its row share one instant', () => {
   it('a check run just before UTC midnight recomputes to its stored hash', async () => {
-    // Calibrate: which clock read stamps the check row, counted from the moment the clock is set.
+    // Calibrate: which clock read stamps the check row, counted from the moment the clock is set. The count depends on how
+    // many times createSubmission and act read the clock, so it is measured here on a probe run rather than hard-coded; if
+    // the store's clock reads change, the probe moves with them. The probe and the real run must start from the same state
+    // (a fresh org with no rule set yet), which is why they use org B and org A.
     clock.base = Date.parse('2026-06-01T00:00:00Z');
     clock.n = 0;
     const probe = await store.createSubmission(p.bReq, upload(DAY_BOUND));
