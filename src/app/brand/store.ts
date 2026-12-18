@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { notFound } from 'next/navigation';
+import { z } from 'zod';
 import assistDoc from '../../../config/brand/assist-fixtures.json';
 import brandDoc from '../../../config/brand/brand.json';
 import channelsDoc from '../../../config/brand/channels.json';
@@ -85,6 +86,9 @@ export async function publishRuleSet(a: Actor, docs: unknown): Promise<{ id: str
     const current = rulesOf((await currentRuleSet(tx, a.orgId)).docs); // the config version stays first in the history
     // D-065: the lifecycle replays every log under the current reason minimums, so changing them would re-decide old events.
     if (canonicalJson(next.reasonMinChars) !== canonicalJson(current.reasonMinChars)) throw new Refused('Reason minimums cannot change between rule-set versions.');
+    // D-087: which rules are legal decides who may override a failure (D-018, D-041), and the manager who publishes is the
+    // person that limit binds. The set is compared, not the order.
+    if (canonicalJson([...next.legalRules].sort()) !== canonicalJson([...current.legalRules].sort())) throw new Refused('Legal rules cannot change between rule-set versions.');
     if (await tx.ruleSetVersion.findUnique({ where: { orgId_version: { orgId: a.orgId, version } } })) throw new Refused(`Version ${version} already exists.`);
     const row = await tx.ruleSetVersion.create({ data: { orgId: a.orgId, version, docs: docs as Prisma.InputJsonValue, createdById: a.userId, createdAt: now() } });
     return { id: row.id, version };
@@ -134,16 +138,17 @@ const reasonRules = (rules: Rules) => ({ reasonMinChars: rules.reasonMinChars })
 
 /** Loads a submission this actor may see, or notFound() (identical for another org's id, another person's, a missing one). */
 async function visible(tx: Tx, a: Actor, id: string, desk: Desk): Promise<Sub> {
+  if (!z.uuid().safeParse(id).success) notFound(); // D-090: a malformed id answers as a missing one, not a database error
   const sub = await tx.submission.findFirst({ where: { id, orgId: a.orgId } });
   if (!sub || (desk === 'requester' && sub.requesterId !== a.userId)) notFound();
   return sub;
 }
 
-async function append(tx: Tx, sub: Sub, ev: { actorId: string | null; actorRole: DeskRole; type: string; payload: Prisma.InputJsonValue }, rules: Rules, check?: { ruleSetVersionId: string; reportSha256: string }) {
+async function append(tx: Tx, sub: Sub, ev: { actorId: string | null; actorRole: DeskRole; type: string; payload: Prisma.InputJsonValue }, rules: Rules, check?: { ruleSetVersionId: string; reportSha256: string }, at: Date = now()) {
   const rows = await tx.submissionEvent.findMany({ where: { submissionId: sub.id, orgId: sub.orgId }, orderBy: { seq: 'asc' } });
   const r = replay([...rows.map(toEvent), toEvent(ev)], reasonRules(rules));
   const code = r.entries.at(-1)!.code;
-  await tx.submissionEvent.create({ data: { orgId: sub.orgId, submissionId: sub.id, seq: rows.length + 1, at: now(), ...ev, resultCode: code, ...(check ?? {}) } });
+  await tx.submissionEvent.create({ data: { orgId: sub.orgId, submissionId: sub.id, seq: rows.length + 1, at, ...ev, resultCode: code, ...(check ?? {}) } });
   return { code, replay: r };
 }
 
@@ -154,7 +159,8 @@ async function recordCheck(tx: Tx, sub: Sub, facts: unknown) {
   const o = runCheck(facts, rs.docs, at);
   if (!o.ok) throw new Refused(`These facts no longer fit the current rules (version ${rs.version}): ${o.issues.slice(0, 5).join('; ')}`);
   const payload = { status: o.verdict.status, legal_failed: o.verdict.legal_failed };
-  return append(tx, sub, { actorId: null, actorRole: 'system', type: 'check_recorded', payload }, rulesOf(rs.docs), { ruleSetVersionId: rs.id, reportSha256: sha256(reportOf(o)) });
+  // D-088: the row is stamped with the instant the check ran, so a recompute from row.at uses the same day (D-064).
+  return append(tx, sub, { actorId: null, actorRole: 'system', type: 'check_recorded', payload }, rulesOf(rs.docs), { ruleSetVersionId: rs.id, reportSha256: sha256(reportOf(o)) }, at);
 }
 
 export type Outcome = { id: string; code: Code; state: Replay['state']; version: number };
@@ -285,13 +291,16 @@ export async function readSubmission(a: Actor, id: string) {
     const sub = await visible(tx, a, id, desk);
     const rows = await tx.submissionEvent.findMany({ where: { submissionId: sub.id, orgId: a.orgId }, orderBy: { seq: 'asc' } });
     const back = await readBack(tx, sub, rows);
-    return { ...back, desk, allowed: allowedFor(rows, a, desk, rulesOf((await currentRuleSet(tx, a.orgId)).docs)) };
+    const rules = rulesOf((await currentRuleSet(tx, a.orgId)).docs);
+    return { ...back, desk, allowed: allowedFor(rows, a, desk, rules), reasonMinChars: rules.reasonMinChars };
   });
 }
 
 /**
  * The review queue (PRD section 7, D-070): every `in_review` submission with its recomputed verdict, oldest
  * check_recorded first, ties by submission id, split into the brand and legal queues. Reviewers, legal and managers only.
+ * D-089: an item whose recomputed report differs from its stored hash stays in its queue, flagged; an item whose report
+ * cannot be recomputed at all is listed apart (`unverified`), so nothing in review disappears from every list.
  */
 export async function readQueue(a: Actor) {
   return withOrg(a, async (tx) => {
@@ -300,16 +309,24 @@ export async function readQueue(a: Actor) {
     const subs = await tx.submission.findMany({ where: { orgId: a.orgId }, include: { events: { orderBy: { seq: 'asc' } } } });
     // ponytail: recomputes every in-review report per read; fine at demo scale, page it if the queue grows past hundreds
     const items = [];
+    const unverified = [];
     for (const { events, ...sub } of subs) {
       if (replay(events.map(toEvent), reasonRules(rules)).state !== 'in_review') continue;
       const back = await readBack(tx, sub, events);
       const report = back.report;
-      if (!report || !report.outcome.ok) continue;
+      if (!report) continue; // in_review always follows an accepted check; nothing to show without one
       const checkedAt = events.find((e) => e.seq === report.seq)!.at;
-      items.push({ submission: sub, version: back.replay.version, checkedAt, verdict: report.outcome.verdict, results: report.outcome.results });
+      if (!report.outcome.ok) {
+        unverified.push({ submission: sub, version: back.replay.version, checkedAt, issues: report.outcome.issues });
+        continue;
+      }
+      items.push({ submission: sub, version: back.replay.version, checkedAt, verdict: report.outcome.verdict, results: report.outcome.results, hashMatches: report.recomputedSha256 === report.storedSha256 });
     }
-    items.sort((x, y) => x.checkedAt.getTime() - y.checkedAt.getTime() || (x.submission.id < y.submission.id ? -1 : x.submission.id > y.submission.id ? 1 : 0));
-    return { brand: items.filter((i) => i.verdict.queue === 'brand'), legal: items.filter((i) => i.verdict.queue === 'legal') };
+    const order = (x: { checkedAt: Date; submission: { id: string } }, y: { checkedAt: Date; submission: { id: string } }) =>
+      x.checkedAt.getTime() - y.checkedAt.getTime() || (x.submission.id < y.submission.id ? -1 : x.submission.id > y.submission.id ? 1 : 0);
+    items.sort(order);
+    unverified.sort(order);
+    return { brand: items.filter((i) => i.verdict.queue === 'brand'), legal: items.filter((i) => i.verdict.queue === 'legal'), unverified };
   });
 }
 

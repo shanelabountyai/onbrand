@@ -174,3 +174,31 @@ test('the seeded demo: both queues, a refused event in a trail, and the manager-
   await expect(page.getByRole('button', { name: 'Publish version' })).toBeVisible();
   await scan(page);
 });
+
+// Five-lens review 2026-12-15 (D-095, D-096, D-097): a refused form keeps what was typed, the example manifest reaches a
+// verdict without the repository open, and a non-manager's deep link to desk roles gets a sentence, not the error page.
+test('a refused manifest keeps the typed text; the example manifest saves a draft; desk roles answers a non-manager', async ({ page }) => {
+  await signIn(page, PEOPLE.req);
+  await page.goto(`${ORG}/new`);
+  const name = `typo-${RUN}`;
+  const typo = PASS.slice(0, -1); // one character short: not valid JSON
+  await page.getByLabel('Asset name').fill(name);
+  await page.getByLabel(/Layout manifest/).fill(typo);
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  const alert = page.getByRole('form', { name: 'New submission' }).getByRole('alert');
+  await expect(alert).toHaveText('The layout manifest is not valid JSON.');
+  await expect(alert).toBeFocused();
+  await expect(page.getByLabel('Asset name')).toHaveValue(name);
+  await expect(page.getByLabel(/Layout manifest/)).toHaveValue(typo);
+  await scan(page);
+  await page.getByRole('button', { name: 'Use the example manifest' }).click();
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Submit for checks' }).click();
+  await expect(page.getByText('Cleared without review.')).toBeVisible();
+
+  const res = await page.goto(`${ORG}/people`);
+  expect(res?.status()).toBe(200);
+  await expect(page.getByText(/Desk roles are set by people who manage/)).toBeVisible();
+  await scan(page);
+});

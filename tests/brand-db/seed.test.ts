@@ -47,4 +47,13 @@ describe('seed:brand', () => {
     expect(r.status).not.toBe(0);
     expect(r.stderr).toMatch(/Refusing a cloud database/);
   }, 30_000);
+
+  // D-098: the template says only its own demo seed marks accounts as demo (src/core/auth/demo.ts). This seed creates its
+  // four people, or updates them when they are already demo accounts; it never turns a real account into one.
+  it('refuses to take over an existing account that is not a demo account', async () => {
+    await resetAuthTables();
+    await db.user.create({ data: { email: PEOPLE.reviewer.email, name: 'A real person', isDemo: false } });
+    await expect(seedBrand()).rejects.toThrow(/not a demo account/);
+    expect(await db.user.findUniqueOrThrow({ where: { email: PEOPLE.reviewer.email } })).toMatchObject({ isDemo: false, name: 'A real person' });
+  });
 });

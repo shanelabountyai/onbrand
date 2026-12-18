@@ -63,5 +63,5 @@ demo seed · `fixtures/`, `tests/`, `e2e/`, `tools/` checks and the Python oracl
 plans · `docs/DEMO.md` the demo script.
 
 Built on a tree copy of saas-foundation v1.7.0 (Next.js 16, Prisma 7, PostgreSQL 17), which supplies sign-in, orgs and
-roles, the audit log and the security invariants. The template's own README, spec and changelog are kept in the tree
-(`FOUNDATION_SPEC.md`, `IMPLEMENTATION_PLAN.md`, `CHANGELOG.md`). `billing` was removed (D-005).
+roles, the audit log and the security invariants. The template's spec, implementation plan and changelog are kept in
+the tree (`FOUNDATION_SPEC.md`, `IMPLEMENTATION_PLAN.md`, `CHANGELOG.md`). `billing` was removed (D-005).

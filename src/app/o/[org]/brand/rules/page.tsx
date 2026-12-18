@@ -1,6 +1,6 @@
 import { requireOrg } from '@/core/authz/guards';
 import { can } from '@/core/authz/permissions';
-import { ActionForm } from '@/core/ui/action-form';
+import { BrandForm } from '../brand-form';
 import * as store from '@/app/brand/store';
 import { publishRuleSet } from '../actions';
 import { BrandNav, when } from '../ui';
@@ -28,11 +28,11 @@ export default async function Rules({ params }: { params: Promise<{ org: string 
       {publish && (
         <>
           <h2>Publish a new version</h2>
-          <p>Paste the whole document: brand, channels, palette, typography, copy and assist. It is validated before it is saved; the version name must be new and the reason minimums cannot change.</p>
-          <ActionForm action={publishRuleSet.bind(null, ctx.slug)}>
+          <p>Paste the whole document: brand, channels, palette, typography, copy and assist. It is validated before it is saved; the version name must be new, and the reason minimums and the list of legal rules cannot change.</p>
+          <BrandForm action={publishRuleSet.bind(null, ctx.slug)} label="Publish a new version">
             <label>Rule-set document (JSON) <textarea name="docs" rows={16} spellCheck={false} defaultValue={JSON.stringify(h.current.docs, null, 2)} /></label>
             <button type="submit">Publish version</button>
-          </ActionForm>
+          </BrandForm>
         </>
       )}
     </main>
