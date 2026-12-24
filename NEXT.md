@@ -3,7 +3,9 @@
 ## ▶ 2026-12-15 (scheduled cloud run, nobody watching): **five-lens review of `main` at `0475741`, and fixes** on branch `review/five-lens-2026-12-15`, one draft PR
 
 onbrand stays closed and **not deployed**. This is a review run on synthetic data. Report: `docs/reviews/five-lens-2026-12-15.md`. Decisions:
-D-086 to D-100 (D-085 is open PR #9's, untouched).
+D-086 to D-102 (D-085 came from PR #9, since merged into `main` and merged into this branch on 2026-12-18; D-101 and D-102 are follow-ups).
+
+**2026-12-24 follow-up (D-102):** the pre-merge review found two regressions this PR introduced, and both are now fixed with tests. Stored rule-set versions are read leniently, so an older inconsistent version no longer breaks the queue. The legal-rules freeze now compares with the shipped config, so an org can restore the right list. `npm test` on the branch: 570 passed, 1 failed (the schema-engine test that cannot run here), 24 skipped.
 
 **This PR adds a migration** (`20261215000000_brand_no_truncate`), so the nightly loop must not merge it.
 
