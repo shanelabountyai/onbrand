@@ -58,8 +58,9 @@ export async function setDeskRole(a: Actor, userId: string, desk: Desk): Promise
 
 // ---- rule sets (D-051): immutable rows, the newest is current
 
+/** A stored version, read as it was accepted (D-102): checks added later do not make an old version unreadable. */
 function rulesOf(docs: unknown): Rules {
-  return parseRules(docs as RuleDocs);
+  return parseRules(docs as RuleDocs, { stored: true });
 }
 
 export async function currentRuleSet(tx: Tx, orgId: string) {
@@ -77,7 +78,7 @@ export async function publishRuleSet(a: Actor, docs: unknown): Promise<{ id: str
     if ((await deskRole(tx, a)) !== 'manager') throw new Refused('Only a brand manager can publish rules.');
     let next: Rules;
     try {
-      next = rulesOf(docs);
+      next = parseRules(docs as RuleDocs); // a new version: every check, strictly
     } catch (e) {
       if (e instanceof ConfigError) throw new Refused(`The rules are not valid: ${e.message}`);
       throw e;
@@ -87,8 +88,10 @@ export async function publishRuleSet(a: Actor, docs: unknown): Promise<{ id: str
     // D-065: the lifecycle replays every log under the current reason minimums, so changing them would re-decide old events.
     if (canonicalJson(next.reasonMinChars) !== canonicalJson(current.reasonMinChars)) throw new Refused('Reason minimums cannot change between rule-set versions.');
     // D-087: which rules are legal decides who may override a failure (D-018, D-041), and the manager who publishes is the
-    // person that limit binds. The set is compared, not the order.
-    if (canonicalJson([...next.legalRules].sort()) !== canonicalJson([...current.legalRules].sort())) throw new Refused('Legal rules cannot change between rule-set versions.');
+    // person that limit binds. The set is compared, not the order. D-102: against the shipped config, not the current
+    // version, so an org whose stored list was altered before this check can publish the right one back.
+    const legal = (r: Rules) => canonicalJson([...r.legalRules].sort());
+    if (legal(next) !== legal(parseRules(CONFIG_DOCS))) throw new Refused('Legal rules cannot change between rule-set versions.');
     if (await tx.ruleSetVersion.findUnique({ where: { orgId_version: { orgId: a.orgId, version } } })) throw new Refused(`Version ${version} already exists.`);
     const row = await tx.ruleSetVersion.create({ data: { orgId: a.orgId, version, docs: docs as Prisma.InputJsonValue, createdById: a.userId, createdAt: now() } });
     return { id: row.id, version };

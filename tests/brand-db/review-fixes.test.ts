@@ -143,3 +143,50 @@ describe('D-090: a malformed submission id is notFound(), like a missing one', (
     }
   });
 });
+
+// D-102, from the 2026-12-24 pre-merge review: the stricter checks (D-087, D-093, D-094) judge what is published, not what
+// is already stored. A version written before them must still be readable, and an org must be able to publish its way
+// back to a sound rule set.
+describe('D-102: rule sets stored before the stricter checks', () => {
+  // Rule-set versions accept inserts (only UPDATE, DELETE and TRUNCATE are refused), so an older version can be written
+  // directly, as it would have been published before this PR.
+  const stored = async (version: string, edit: (d: Record<string, Record<string, unknown>>) => void) => {
+    const docs = structuredClone(store.CONFIG_DOCS) as Record<string, Record<string, unknown>>;
+    (docs.brand as { version: string }).version = version;
+    edit(docs);
+    await store.ruleSetHistory(p.mgr); // the config version first, as in any org
+    await db.ruleSetVersion.create({ data: { orgId: org.a, version, docs: docs as object, createdById: p.mgr.userId, createdAt: new Date(Date.now() + 1000) } });
+  };
+
+  it('an inconsistent stored version still reads, and a corrected version can be published', async () => {
+    await stored('illustrative-old-inverted', (d) => {
+      const bands = (d.brand as { bands: Record<string, number> }).bands;
+      bands.aspect_pass_bp = bands.aspect_warn_bp! + 1;
+      (d.copy as { claims: { accepted_substantiations: string[] }[] }).claims[0]!.accepted_substantiations.push('SUB-999');
+    });
+    await expect(store.readQueue(p.rev)).resolves.toMatchObject({ brand: [], legal: [], unverified: [] });
+    const { id } = await store.createSubmission(p.req, upload(WARN));
+    expect(await store.act(p.req, id, { type: 'submitted' })).toMatchObject({ state: 'in_review' });
+    const fixed = structuredClone(store.CONFIG_DOCS) as { brand: { version: string } };
+    fixed.brand.version = 'illustrative-corrected';
+    await expect(store.publishRuleSet(p.mgr, fixed)).resolves.toMatchObject({ version: 'illustrative-corrected' });
+  });
+
+  it('a new version is still judged strictly', async () => {
+    const bad = structuredClone(store.CONFIG_DOCS) as { brand: { version: string; colour: Record<string, number> } };
+    bad.brand.version = 'illustrative-inverted-new';
+    bad.brand.colour.match_distance = bad.brand.colour.near_distance! + 1;
+    await expect(store.publishRuleSet(p.mgr, bad)).rejects.toThrow('not valid');
+  });
+
+  it('an org whose stored legal rules were altered can publish the shipped list back, and no other', async () => {
+    await stored('illustrative-old-legal-typo', (d) => void ((d.brand as { legal_rules: string[] }).legal_rules = ['COPY-BANND']));
+    const other = structuredClone(store.CONFIG_DOCS) as { brand: { version: string; legal_rules: string[] } };
+    other.brand.version = 'illustrative-still-wrong';
+    other.brand.legal_rules = ['COPY-BANND', 'COPY-CLAIM'];
+    await expect(store.publishRuleSet(p.mgr, other)).rejects.toThrow('Legal rules cannot change');
+    const restored = structuredClone(store.CONFIG_DOCS) as { brand: { version: string } };
+    restored.brand.version = 'illustrative-legal-restored';
+    await expect(store.publishRuleSet(p.mgr, restored)).resolves.toMatchObject({ version: 'illustrative-legal-restored' });
+  });
+});
