@@ -1,7 +1,9 @@
 # onbrand closeout note
 
 Written 2026-12-11 at the end of Phase 4. A learning and portfolio project on synthetic data. **Not deployed; nobody has
-used it.** Every number below was printed by the command named beside it, on a laptop against a local Postgres.
+used it.** Every number under "How it was checked" was printed by the command named beside it, on a laptop against a
+local Postgres; the counts under "What was built" (tables, pages, people, submissions, states) are counted from the code.
+The five-lens review of 2026-12-15 is in [`docs/reviews/five-lens-2026-12-15.md`](../reviews/five-lens-2026-12-15.md).
 
 ## What was built
 
@@ -46,3 +48,5 @@ how a real model would behave in place of the fixture table. PRD section 13 list
 - `submitted` as a resting state in the seed (D-082).
 - Reopening a terminal submission (a v1 non-goal).
 - Deployment, email and any outbound message.
+- A rule-impact preview (which past results a rule change would alter). The PRD's week-three reason names it as design
+  intent only; it was not built.

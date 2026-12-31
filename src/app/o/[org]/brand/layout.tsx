@@ -12,6 +12,7 @@ const CSS = `
 .brand .na { background: #eeeeee; color: #333333; }
 .brand ul.results > li, .brand ol.trail > li { margin-bottom: 0.75rem; }
 .brand .muted { color: #555555; }
+.brand .refusal { border-left: 0.25rem solid #8a1111; padding-left: 0.5rem; color: #8a1111; font-weight: 600; }
 `;
 
 export default function BrandLayout({ children }: { children: React.ReactNode }) {

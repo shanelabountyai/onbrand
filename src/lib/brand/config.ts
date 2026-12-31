@@ -7,6 +7,17 @@ const nonNeg = z.number().int().min(0);
 const bp = z.number().int().min(0).max(10000);
 const roleMap = z.object({ heading: pos, body: pos, legal: pos });
 
+// The shape every stored rule set was checked against (YYYY-MM-DD, digits); D-093's calendar check applies to new versions
+// only (D-102).
+function isDateShape(s: string): boolean {
+  if (s.length !== 10) return false;
+  for (let i = 0; i < 10; i += 1) {
+    const c = s.charCodeAt(i);
+    if (i === 4 || i === 7 ? c !== 45 : c < 48 || c > 57) return false;
+  }
+  return true;
+}
+
 const Brand = z.object({
   version: z.string().min(1),
   logo: z.object({ master: z.object({ w: pos, h: pos }), clear_space_bp: bp }),
@@ -24,7 +35,7 @@ const Typography = z.object({ allowed_fonts: z.object({ heading: z.array(z.strin
 const Copy = z.object({
   banned: z.array(z.object({ id: z.string().min(1), phrase: z.string() })),
   claims: z.array(z.object({ id: z.string().min(1), phrases: z.array(z.string()).min(1), accepted_substantiations: z.array(z.string()) })),
-  substantiations: z.array(z.object({ id: z.string().min(1), valid_through: z.string().refine(isIsoDate) })),
+  substantiations: z.array(z.object({ id: z.string().min(1), valid_through: z.string().refine(isDateShape, 'valid_through must be YYYY-MM-DD') })),
   disclaimers: z.array(z.object({ id: z.string().min(1), offer_types: z.array(z.string()).min(1), phrase: z.string() })),
   tone: z.object({ discouraged: z.array(z.string()) }),
 });
@@ -48,8 +59,22 @@ function unique(what: string, ids: string[]): void {
   }
 }
 
-// Validates and normalises the rule documents. A problem here is a load error, never a check result.
-export function parseRules(docs: RuleDocs): Rules {
+// D-094 (and D-093 for dates): bands and distances in order, every accepted substantiation defined, every date a real
+// calendar day. The values themselves are not checked.
+function checkConsistency(brand: z.infer<typeof Brand>, copy: z.infer<typeof Copy>): void {
+  if (brand.bands.aspect_pass_bp > brand.bands.aspect_warn_bp) throw new ConfigError('brand: bands.aspect_pass_bp is larger than bands.aspect_warn_bp');
+  if (brand.colour.match_distance > brand.colour.near_distance) throw new ConfigError('brand: colour.match_distance is larger than colour.near_distance');
+  const defined = new Set(copy.substantiations.map((s) => s.id));
+  for (const c of copy.claims) for (const id of c.accepted_substantiations) if (!defined.has(id)) throw new ConfigError(`copy: claim ${c.id} accepts undefined substantiation "${id}"`);
+  for (const s of copy.substantiations) if (!isIsoDate(s.valid_through)) throw new ConfigError(`copy: substantiation ${s.id} valid_through "${s.valid_through}" is not a calendar date`);
+}
+
+/**
+ * Validates and normalises the rule documents. A problem here is a load error, never a check result.
+ * D-102: `stored: true` reads a version that was already accepted, so the checks added after it was written (D-093's
+ * calendar dates, D-094's consistency) do not make it unreadable. Config loads and new versions are judged strictly.
+ */
+export function parseRules(docs: RuleDocs, opts: { stored?: boolean } = {}): Rules {
   const wrap = <T>(name: string, schema: z.ZodType<T>, v: unknown): T => {
     const r = schema.safeParse(v);
     if (!r.success) throw new ConfigError(`${name}: ${r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`).join('; ')}`);
@@ -63,6 +88,8 @@ export function parseRules(docs: RuleDocs): Rules {
   const assist = wrap('assist', Assist, docs.assist);
 
   if (Object.keys(channels.channels).length === 0) throw new ConfigError('channels: none defined');
+  // D-094: bands and distances in order, and every accepted substantiation defined. Values themselves are not checked.
+  if (!opts.stored) checkConsistency(brand, copy);
   unique('palette', palette.palette.map((p) => p.id));
   unique('banned', copy.banned.map((b) => b.id));
   unique('claims', copy.claims.map((c) => c.id));
